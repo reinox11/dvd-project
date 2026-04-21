@@ -541,20 +541,48 @@ app.post('/orders', async (req, res) => {
         const orderId = orderResult.rows[0].id;
 
         // 3. Обработваме всеки филм от количката
+        // 3. Обработваме всеки артикул от количката
         if (details && Array.isArray(details)) {
             for (const item of details) {
-                // ПРОВЕРКА ДАЛИ ПРОДУКТЪТ СЪЩЕСТВУВА
-                const productRes = await pool.query('SELECT title, price_buy, price_rent FROM products WHERE id = $1', [item.id]);
 
-                if (productRes.rows.length === 0) {
-                    throw new Error(`Продуктът с ID ${item.id} не съществува.`);
-                }
+                const isHardware = item.category === 'hardware';
+                const isMerch = item.category === 'merch';
+                const isMovie = !isHardware && !isMerch;
 
-                // 🔥 НАМАЛЯВАМЕ СКЛАДА СПОРЕД ФОРМАТА
-                if (item.format === 'VHS') {
-                    await pool.query('UPDATE products SET stock_vhs = stock_vhs - 1 WHERE id = $1', [item.id]);
-                } else {
-                    await pool.query('UPDATE products SET stock_dvd = stock_dvd - 1 WHERE id = $1', [item.id]);
+                // 🔥 НАМАЛЯВАМЕ СКЛАДА СПОРЕД ТИПА ПРОДУКТ
+                if (isMovie) {
+                    // Проверка дали филмът съществува
+                    const productRes = await pool.query(
+                        'SELECT title, price_buy, price_rent FROM products WHERE id = $1',
+                        [item.id]
+                    );
+                    if (productRes.rows.length === 0) {
+                        throw new Error(`Продуктът с ID ${item.id} не съществува.`);
+                    }
+
+                    if (item.format === 'VHS') {
+                        await pool.query(
+                            'UPDATE products SET stock_vhs = stock_vhs - 1 WHERE id = $1',
+                            [item.id]
+                        );
+                    } else {
+                        await pool.query(
+                            'UPDATE products SET stock_dvd = stock_dvd - 1 WHERE id = $1',
+                            [item.id]
+                        );
+                    }
+
+                } else if (isHardware) {
+                    await pool.query(
+                        'UPDATE hardware SET stock = stock - 1 WHERE id = $1',
+                        [item.id]
+                    );
+
+                } else if (isMerch) {
+                    await pool.query(
+                        'UPDATE merch SET stock = stock - 1 WHERE id = $1',
+                        [item.id]
+                    );
                 }
 
                 // 4. ЛОГИКА ЗА БИБЛИОТЕКАТА И НАЕМИТЕ
