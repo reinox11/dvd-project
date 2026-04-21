@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-// 📋 ИНТЕРФЕЙСИ
+// 📋 ИНТЕРФЕЙСИ - Дефинират структурата на данните за ревюта и филми
 interface Review {
     id: number;
     user_name: string;
@@ -27,25 +27,38 @@ interface Movie {
 }
 
 export default function MovieDetailsPage() {
-    const { id } = useParams();
+    // --- Hooks за навигация и параметри ---
+    const { id } = useParams(); // Взима ID на филма от URL адреса
     const router = useRouter();
-    const [movie, setMovie] = useState<Movie | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [reviews, setReviews] = useState<Review[]>([]);
+
+    // --- State мениджмънт за данните ---
+    const [movie, setMovie] = useState<Movie | null>(null); // Информация за филма
+    const [loading, setLoading] = useState(true); // Статус на зареждане
+    const [reviews, setReviews] = useState<Review[]>([]); // Списък с потребителски ревюта
+
+    // --- State за формата за ревю ---
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState("");
 
-    const [viewMode, setViewMode] = useState<'cover' | 'disc' | 'cassette'>('cover');
-    const [showTrailer, setShowTrailer] = useState(false);
+    // --- UI State ---
+    const [viewMode, setViewMode] = useState<'cover' | 'disc' | 'cassette'>('cover'); // Управлява 3D визуализацията (Обложка/Диск/Касета)
+    const [showTrailer, setShowTrailer] = useState(false); // Показване/скриване на трейлъра
 
+    // Извличане на потребител от localStorage за проверка на сесия/права
     const user = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
-    const [toast, setToast] = useState<{ message: string, visible: boolean, type?: 'success' | 'error' }>({ message: '', visible: false, type: 'success' });
 
+    // State за изскачащи известия (Toast)
+    const [toast, setToast] = useState<{ message: string, visible: boolean, type?: 'success' | 'error' }>({
+        message: '', visible: false, type: 'success'
+    });
+
+    // Функция за показване на Toast известия
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, visible: true, type });
         setTimeout(() => setToast(prev => ({ ...prev, visible: false })), 3000);
     };
 
+    // --- Функция за извличане на данни от API (Филм + Ревюта) ---
     const fetchData = async () => {
         try {
             const [movieRes, reviewsRes] = await Promise.all([
@@ -62,10 +75,12 @@ export default function MovieDetailsPage() {
         }
     };
 
+    // Стартиране на зареждането при монтиране на компонента
     useEffect(() => {
         if (id) fetchData();
     }, [id]);
 
+    // Функция за генериране на URL за вграждане на YouTube видео от обикновен линк
     const getYoutubeEmbedUrl = (url: string) => {
         if (!url) return "";
         let videoId = "";
@@ -74,6 +89,7 @@ export default function MovieDetailsPage() {
         return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
     };
 
+    // --- Логика: Изпращане на ново ревю ---
     const submitReview = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!user) {
@@ -97,7 +113,7 @@ export default function MovieDetailsPage() {
             if (res.ok) {
                 showToast("Благодарим за вашата оценка!", 'success');
                 setComment("");
-                fetchData();
+                fetchData(); // Опресняване на списъка с ревюта
             } else {
                 showToast("Възникна грешка при изпращането.", 'error');
             }
@@ -107,10 +123,12 @@ export default function MovieDetailsPage() {
         }
     };
 
+    // --- Логика: Добавяне в количка (с калкулация на цена според формата) ---
     const handleAddToCart = (type: 'buy' | 'rent', format: 'DVD' | 'VHS' = 'DVD') => {
         if (!movie) return;
 
         let finalPrice = type === 'buy' ? movie.price_buy : movie.price_rent;
+        // Добавяне на надценка за VHS формат
         if (format === 'VHS') {
             finalPrice = type === 'buy'
                 ? (parseFloat(movie.price_buy) + 5).toFixed(2)
@@ -126,12 +144,12 @@ export default function MovieDetailsPage() {
 
         const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
         localStorage.setItem('cart', JSON.stringify([...existingCart, cartItem]));
-        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new Event('storage')); // Известяване на Navigation компонента за промяна
 
         showToast(`"${movie.title}" (${format}) е добавен в количката!`, 'success');
     };
 
-    // 🔥 ОБНОВЕНА И ФИКСИРАНА АДМИН ФУНКЦИЯ
+    // --- Админ функция: Ръчно обновяване на наличност (DVD/VHS) ---
     const updateStock = async (addAmount: number, format: 'DVD' | 'VHS') => {
         if (!movie) return;
 
@@ -146,7 +164,6 @@ export default function MovieDetailsPage() {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/${movie.id}/stock`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                // Изпращаме пълния пакет, за да сме сигурни, че бекендът няма да се обърка
                 body: JSON.stringify({
                     stock_dvd: newDvdStock,
                     stock_vhs: newVhsStock,
@@ -157,7 +174,7 @@ export default function MovieDetailsPage() {
 
             if (res.ok) {
                 const updatedData = await res.json();
-                // 🔥 ВАЖНО: Обновяваме стейта ВЕДНАГА, за да видим промяната на екрана
+                // Локално обновяване на информацията за филма за мигновена визуална реакция
                 setMovie(prev => prev ? {
                     ...prev,
                     stock_dvd: updatedData.stock_dvd !== undefined ? updatedData.stock_dvd : newDvdStock,
@@ -173,11 +190,13 @@ export default function MovieDetailsPage() {
         }
     };
 
+    // Функция за определяне на пътя към изображението (качено или локално)
     const getImageSrc = () => {
         if (!movie) return "/hero-cinema.jpg";
         if (movie.image_url && movie.image_url !== "") {
             return `${process.env.NEXT_PUBLIC_API_URL}/uploads/${movie.image_url}`;
         }
+        // Fallback: генериране на име на файл от заглавието
         const name = movie.title.toLowerCase().trim()
             .replace(/&/g, '')
             .replace(/[^\w\sа-яА-Я-]/g, '')
@@ -186,6 +205,7 @@ export default function MovieDetailsPage() {
         return `/${name}.jpg`;
     };
 
+    // Рендериране при зареждане или липсващ филм
     if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white italic tracking-widest font-black uppercase">Зареждане...</div>;
     if (!movie) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white font-black uppercase text-center px-4">Артикулът не е намерен.</div>;
 
@@ -195,6 +215,7 @@ export default function MovieDetailsPage() {
     return (
         <div className="min-h-screen bg-[#0a0a0a] text-white pt-24 md:pt-32 pb-20 px-4 md:px-6 font-sans relative">
 
+            {/* --- Toast Известие (UI) --- */}
             <div className={`fixed bottom-6 right-6 z-[300] transition-all duration-500 transform ${toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}>
                 <div className={`px-6 py-4 border backdrop-blur-md shadow-2xl flex items-center gap-3 ${toast.type === 'error' ? 'bg-red-900/20 border-red-600/50 text-red-500' : 'bg-[#111] border-blue-600/30 text-blue-500'}`}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -207,6 +228,7 @@ export default function MovieDetailsPage() {
                 </div>
             </div>
 
+            {/* --- Трейлър Модал (YouTube Embed) --- */}
             {showTrailer && movie.trailer_url && (
                 <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 animate-in fade-in duration-300">
                     <div className="relative w-full max-w-5xl aspect-video bg-black shadow-2xl border border-white/10">
@@ -232,10 +254,13 @@ export default function MovieDetailsPage() {
                 </Link>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-16 items-start mb-16 md:mb-24">
+
+                    {/* --- Лява колона: 3D Visualizer (Perspective & Card Flip) --- */}
                     <div className="lg:col-span-4 flex flex-col items-center">
                         <div className="relative w-full aspect-[2/3] max-w-[380px] group [perspective:3000px]">
                             <div className={`relative w-full h-full transition-transform duration-[1.2s] [transform-style:preserve-3d] ${viewMode !== 'cover' ? '[transform:rotateY(180deg)]' : ''}`}>
 
+                                {/* Front: Обложка на филма */}
                                 <div className="absolute inset-0 [backface-visibility:hidden] z-20">
                                     <div className="relative h-full w-full bg-[#050505] rounded-r-[4px] rounded-l-[2px] shadow-[25px_25px_80px_rgba(0,0,0,0.9)] overflow-hidden border border-white/10">
                                         <img src={getImageSrc()} className="w-full h-full object-cover opacity-90" alt="Box Cover" />
@@ -246,6 +271,7 @@ export default function MovieDetailsPage() {
                                     </div>
                                 </div>
 
+                                {/* Back: Диск или Касета */}
                                 <div className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-[#080808] flex items-center justify-center rounded-lg border border-white/5 shadow-2xl overflow-hidden">
                                     {viewMode === 'disc' && (
                                         <div className="flex flex-col items-center justify-center w-full h-full">
@@ -284,6 +310,7 @@ export default function MovieDetailsPage() {
                             </div>
                         </div>
 
+                        {/* Контроли за преглед на физическия носител */}
                         <div className="mt-8 flex flex-col gap-2 w-full max-w-[380px]">
                             <div className="flex gap-3">
                                 <button
@@ -307,6 +334,7 @@ export default function MovieDetailsPage() {
                         </div>
                     </div>
 
+                    {/* --- Дясна колона: Детайли, Трейлър и Цени --- */}
                     <div className="lg:col-span-8 flex flex-col">
                         <div className="mb-10">
                             <div className="flex items-center gap-4 mb-4">
@@ -319,6 +347,7 @@ export default function MovieDetailsPage() {
                                 {movie.title}
                             </h1>
 
+                            {/* Бутон за пускане на трейлъра */}
                             {movie.trailer_url && movie.trailer_url.trim() !== "" && (
                                 <button
                                     onClick={() => setShowTrailer(true)}
@@ -332,12 +361,14 @@ export default function MovieDetailsPage() {
                             )}
                         </div>
 
+                        {/* Описание на филма */}
                         <div className="bg-[#111] p-6 md:p-8 border-l-2 border-red-600 mb-12">
                             <p className="text-gray-300 text-lg md:text-xl leading-relaxed italic font-light">
                                 {movie.description || "Властта е залогът в битката на живот и смърт... Очаквайте скоро пълно описание."}
                             </p>
                         </div>
 
+                        {/* Секция за покупки и наеми по формати */}
                         <div className="bg-[#111] border border-white/5 rounded-sm p-6 md:p-8 mb-12">
                             <div className="flex flex-col md:flex-row justify-between md:items-end border-b border-white/10 pb-6 mb-8 gap-4">
                                 <div>
@@ -359,7 +390,9 @@ export default function MovieDetailsPage() {
                                 </div>
                             </div>
 
+                            {/* Карти за покупка/наем (DVD и VHS) */}
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                {/* DVD Секция */}
                                 <div className="bg-[#161616] border border-white/5 p-8 flex flex-col justify-between group hover:border-blue-500/30 transition-colors">
                                     <div>
                                         <div className="flex justify-between items-center mb-10">
@@ -389,6 +422,7 @@ export default function MovieDetailsPage() {
                                     </div>
                                 </div>
 
+                                {/* VHS Секция */}
                                 <div className="bg-[#161616] border border-white/5 p-8 flex flex-col justify-between group hover:border-red-600/30 transition-colors">
                                     <div>
                                         <div className="flex justify-between items-center mb-10">
@@ -417,10 +451,10 @@ export default function MovieDetailsPage() {
                                         <span className="text-[10px] font-black tracking-widest uppercase text-gray-400">Vintage Grade</span>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
 
+                        {/* --- Админ Панел: Управление на наличност (само за админ потребител) --- */}
                         {user?.email === 'admin@dvdshop.com' && (
                             <div className="p-6 bg-blue-900/10 border border-blue-500/30 mb-12 flex flex-col md:flex-row gap-8">
                                 <div className="flex-1">
@@ -449,10 +483,11 @@ export default function MovieDetailsPage() {
                 </div>
 
 
-                {/* РЕВЮТА */}
+                {/* --- Секция: Потребителски Ревюта --- */}
                 <div className="border-t border-white/10 pt-16 md:pt-24 mt-8">
                     <h2 className="text-4xl md:text-5xl font-black uppercase italic mb-12 md:mb-16 border-l-4 border-yellow-500 pl-6 text-yellow-500">Мнения на потребители</h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                        {/* Форма за добавяне на ревю */}
                         <div className="bg-[#111] p-8 md:p-12 border border-white/5 h-fit shadow-2xl">
                             <h3 className="text-xs font-black uppercase tracking-[0.3em] mb-8 text-gray-500 italic">● Остави своята оценка</h3>
                             <form onSubmit={submitReview} className="space-y-8">
@@ -471,6 +506,7 @@ export default function MovieDetailsPage() {
                                 <button type="submit" className="w-full bg-yellow-500 text-black py-5 font-black uppercase text-xs tracking-[0.2em] hover:bg-white transition-all active:scale-95 shadow-xl">ИЗПРАТИ ОТЗИВ</button>
                             </form>
                         </div>
+                        {/* Списък с ревюта */}
                         <div className="space-y-10 max-h-[600px] overflow-y-auto pr-4 custom-scrollbar">
                             {reviews.length > 0 ? reviews.map((rev: Review) => (
                                 <div key={rev.id} className="border-b border-white/5 pb-8 group">
@@ -486,7 +522,7 @@ export default function MovieDetailsPage() {
                                     <p className="text-gray-600 text-sm font-bold uppercase tracking-widest italic">Все още няма ревюта.</p>
                                 </div>
                             )}
-                        </div>  
+                        </div>
                     </div>
                 </div>
             </div>
