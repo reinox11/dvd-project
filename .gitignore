@@ -3,6 +3,12 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/master/VisualStudio.gitignore
 
+.env
+.env.local
+node_modules/
+.next/
+server/uploads/
+
 # User-specific files
 *.rsuser
 *.suo
