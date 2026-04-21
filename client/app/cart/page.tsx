@@ -3,18 +3,19 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-// 💰 КОНСТАНТА ЗА ДЕПОЗИТ (Същата като в Checkout)
+// 💰 КОНСТАНТА ЗА ДЕПОЗИТ
 const RENTAL_DEPOSIT = 20.00;
 
 interface CartItem {
     id: number;
     title: string;
-    finalPrice?: string;  // Използваме полетата от твоя Checkout
+    finalPrice?: string;
     priceBuy?: string | number;
     price?: string | number;
     image_url?: string;
     orderType: 'buy' | 'rent';
     format: 'DVD' | 'VHS' | string;
+    category?: string; // 🔥 ДОБАВЕНО: За да различаваме филми от техника/мърч
 }
 
 export default function CartPage() {
@@ -29,7 +30,6 @@ export default function CartPage() {
             if (stored) {
                 const parsed: CartItem[] = JSON.parse(stored);
 
-                // 🧮 МАТЕМАТИКАТА ОТ CHECKOUT:
                 const sum = parsed.reduce((acc: number, item: CartItem) => {
                     const rawPrice = item.finalPrice || item.priceBuy || item.price || "0";
                     const basePrice = parseFloat(rawPrice.toString());
@@ -51,7 +51,6 @@ export default function CartPage() {
         localStorage.setItem('cart', JSON.stringify(newCart));
         setCartItems(newCart);
 
-        // Преизчисляваме сумата веднага
         const newTotal = newCart.reduce((acc, item) => {
             const rawPrice = item.finalPrice || item.priceBuy || item.price || "0";
             const basePrice = parseFloat(rawPrice.toString());
@@ -71,7 +70,6 @@ export default function CartPage() {
     return (
         <div className="min-h-screen bg-[#0a0a0a] text-white pt-24 pb-20 px-4 font-sans uppercase">
             <div className="max-w-4xl mx-auto">
-                {/* ЗАГЛАВИЕ СЪС СТИЛ ОТ CHECKOUT */}
                 <div className="border-l-4 border-blue-600 pl-6 mb-12">
                     <h1 className="text-5xl font-black italic tracking-tighter text-blue-600">Количка</h1>
                 </div>
@@ -81,6 +79,10 @@ export default function CartPage() {
                         {cartItems.map((item, index) => {
                             const isRent = item.orderType === 'rent';
                             const isVhs = item.format?.toUpperCase() === 'VHS';
+                            
+                            // 🔥 ЛОГИКА: Проверяваме дали категорията е "Филми"
+                            // (Ако името в базата ти е "Movies", смени го тук)
+                            const isMovie = item.category === 'Филми';
 
                             const rawPrice = item.finalPrice || item.priceBuy || item.price || "0";
                             const basePrice = parseFloat(rawPrice.toString());
@@ -90,12 +92,15 @@ export default function CartPage() {
                                 <div key={index} className="bg-[#111] border border-white/5 p-6 flex items-center justify-between gap-6 shadow-2xl relative overflow-hidden group">
                                     <div className="flex items-center gap-6 w-full">
 
-                                        {/* СНИМКА С БЕЙДЖ (image_310add.png стил) */}
                                         <div className="relative w-24 h-32 border border-white/10 shrink-0 overflow-hidden">
                                             <img src={getImageSrc(item)} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="" />
-                                            <div className={`absolute top-0 right-0 px-2 py-0.5 text-[9px] font-black ${isVhs ? 'bg-red-600' : 'bg-blue-600'}`}>
-                                                {isVhs ? 'VHS' : 'DVD'}
-                                            </div>
+                                            
+                                            {/* 🔥 ФИКС 1: Показваме малкия бейдж само ако е филм */}
+                                            {isMovie && (
+                                                <div className={`absolute top-0 right-0 px-2 py-0.5 text-[9px] font-black ${isVhs ? 'bg-red-600' : 'bg-blue-600'}`}>
+                                                    {isVhs ? 'VHS' : 'DVD'}
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="flex-1">
@@ -103,18 +108,21 @@ export default function CartPage() {
 
                                             <div className="flex flex-col gap-2">
                                                 <div className="flex items-center gap-4">
-                                                    {/* Етикет (image_c1b37f.png стил) */}
-                                                    <span className={`${isVhs ? 'bg-red-600' : 'bg-blue-600'} text-[9px] px-2 py-0.5 font-bold tracking-widest`}>
-                                                        {isVhs ? 'ANALOG TAPE' : 'DIGITAL DISK'}
-                                                    </span>
+                                                    
+                                                    {/* 🔥 ФИКС 2: Показваме етикета (Digital Disk/Analog Tape) само ако е филм */}
+                                                    {isMovie && (
+                                                        <span className={`${isVhs ? 'bg-red-600' : 'bg-blue-600'} text-[9px] px-2 py-0.5 font-bold tracking-widest`}>
+                                                            {isVhs ? 'ANALOG TAPE' : 'DIGITAL DISK'}
+                                                        </span>
+                                                    )}
 
                                                     <p className="text-2xl font-black italic">
                                                         {itemTotal.toFixed(2)} <span className="text-xs text-gray-500 not-italic">EUR.</span>
                                                     </p>
                                                 </div>
 
-                                                {/* МАТЕМАТИКАТА ЗА ДЕПОЗИТА (image_310a45.png стил) */}
-                                                {isRent && (
+                                                {/* Показваме детайли за депозит само ако е наем (което важи само за филми по логика) */}
+                                                {isRent && isMovie && (
                                                     <p className="text-[10px] text-gray-500 font-bold italic tracking-wider">
                                                         ( {basePrice.toFixed(2)} EUR. ТАКСА + {RENTAL_DEPOSIT.toFixed(2)} EUR. ДЕПОЗИТ )
                                                     </p>
@@ -130,7 +138,6 @@ export default function CartPage() {
                             );
                         })}
 
-                        {/* ОБЩО ЗА ПЛАЩАНЕ - СТИЛ КАТО В CHECKOUT */}
                         <div className="mt-12 bg-[#111] border-t-2 border-blue-600 p-8 flex flex-col md:flex-row justify-between items-center gap-6 shadow-2xl">
                             <div>
                                 <p className="text-[10px] font-black tracking-[0.3em] text-gray-500 italic">ОБЩА СУМА ЗА ПЛАЩАНЕ</p>
