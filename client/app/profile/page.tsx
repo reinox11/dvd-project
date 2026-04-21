@@ -3,6 +3,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import InteractiveCard from '@/components/InteractiveCard';
 
+// --- 📋 ИНТЕРФЕЙСИ: Дефинират структурата на обектите, които идват от базата данни ---
 interface User {
     name: string;
     email: string;
@@ -55,42 +56,51 @@ interface WishlistItem {
 export default function ProfilePage() {
     const router = useRouter();
     const [mounted, setMounted] = useState(false);
+
+    // --- State за основни данни ---
     const [orderCount, setOrderCount] = useState(0);
     const [wishlistCount, setWishlistCount] = useState(0);
     const [library, setLibrary] = useState<LibraryItem[]>([]);
     const [payments, setPayments] = useState<PaymentMethod[]>([]);
     const [showCardForm, setShowCardForm] = useState(false);
 
+    // --- State за списъци (показват се в модали) ---
     const [orders, setOrders] = useState<Order[]>([]);
     const [showOrdersModal, setShowOrdersModal] = useState(false);
-
     const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
     const [showWishlistModal, setShowWishlistModal] = useState(false);
 
+    // --- State за симулация на изтегляне (Download) ---
     const [downloadingMovie, setDownloadingMovie] = useState<string | null>(null);
     const [downloadProgress, setDownloadProgress] = useState(0);
     const [downloadSpeed, setDownloadSpeed] = useState("0 MB/s");
-    const [downloadedMovies, setDownloadedMovies] = useState<number[]>([]);
-    const [hiddenItems, setHiddenItems] = useState<string[]>([]);
+    const [downloadedMovies, setDownloadedMovies] = useState<number[]>([]); // Следи ID-тата на изтеглените
+    const [hiddenItems, setHiddenItems] = useState<string[]>([]); // Следи скритите от потребителя елементи
 
+    // --- State за връщане на наети касетки/дискове ---
     const [uploadingRentalId, setUploadingRentalId] = useState<number | null>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [isSubmittingReturn, setIsSubmittingReturn] = useState(false);
 
+    // --- State за Админ Функции ---
     const [showAdminModal, setShowAdminModal] = useState(false);
     const [pendingReturns, setPendingReturns] = useState<PendingReturn[]>([]);
+
+    // --- Универсален Модал за известия и потвърждения ---
     const [customModal, setCustomModal] = useState({
         isOpen: false,
         title: '',
         message: '',
-        type: 'info',
+        type: 'info', // 'info' или 'confirm'
         onConfirm: () => { }
     });
 
+    // Помощна функция за показване на алерти
     const showAlert = (title: string, message: string) => {
         setCustomModal({ isOpen: true, title, message, type: 'info', onConfirm: () => setCustomModal(prev => ({ ...prev, isOpen: false })) });
     };
 
+    // Помощна функция за потвърждение (Confirm)
     const showConfirm = (title: string, message: string, onConfirmCallback: () => void) => {
         setCustomModal({
             isOpen: true,
@@ -104,6 +114,7 @@ export default function ProfilePage() {
         });
     };
 
+    // Инициализация на потребителя от localStorage
     const [user] = useState<User | null>(() => {
         if (typeof window !== 'undefined') {
             const stored = localStorage.getItem('user');
@@ -114,6 +125,7 @@ export default function ProfilePage() {
         return null;
     });
 
+    // --- API: Основно зареждане на профилни данни ---
     const loadProfileData = useCallback(async () => {
         if (!user?.email) return;
         try {
@@ -128,9 +140,10 @@ export default function ProfilePage() {
             if (orderRes.ok) setOrderCount((await orderRes.json()).count || 0);
             if (wishRes.ok) setWishlistCount((await wishRes.json()).count || 0);
             if (payRes.ok) setPayments(await payRes.json());
-        } catch (err) { console.error("Грешка:", err); }
+        } catch (err) { console.error("Грешка при зареждане на данни:", err); }
     }, [user]);
 
+    // Зареждане на подробен списък с поръчки
     const fetchOrdersList = async () => {
         if (!user?.email) return;
         try {
@@ -142,6 +155,7 @@ export default function ProfilePage() {
         } catch (err) { console.error(err); }
     };
 
+    // Зареждане на любими филми
     const fetchWishlistItems = async () => {
         if (!user?.email) return;
         try {
@@ -150,11 +164,12 @@ export default function ProfilePage() {
                 setWishlistItems(await res.json());
                 setShowWishlistModal(true);
             }
-        } catch (err) { 
-            console.error("Грешка при зареждане на любими:", err); 
+        } catch (err) {
+            console.error("Грешка при зареждане на любими:", err);
         }
     };
 
+    // АДМИН: Зареждане на чакащи заявки за връщане
     const loadPendingReturns = async () => {
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/pending-returns`);
@@ -164,10 +179,11 @@ export default function ProfilePage() {
         }
     };
 
+    // АДМИН: Одобряване или отхвърляне на заявка за връщане
     const handleAdminProcess = async (rentalId: number, action: 'approve' | 'reject') => {
         let reason = "";
         if (action === 'reject') {
-            const inputReason = window.prompt("Моля, въведете причина за отказване на връщането (напр. Размита снимка, Липсващ диск):");
+            const inputReason = window.prompt("Моля, въведете причина за отказване:");
             if (inputReason === null) return;
             reason = inputReason;
         }
@@ -190,12 +206,14 @@ export default function ProfilePage() {
         }
     };
 
+    // Първоначален ефект при зареждане на страницата
     useEffect(() => {
         const timer = setTimeout(() => {
             setMounted(true);
-            if (!user) router.push('/login');
+            if (!user) router.push('/login'); // Защита: ако няма потребител, прати го на логин
             else loadProfileData();
 
+            // Зареждане на локални настройки от браузъра
             try {
                 const storedDownloads = JSON.parse(localStorage.getItem('downloadedMovies') || '[]');
                 const storedHidden = JSON.parse(localStorage.getItem('hiddenItems') || '[]');
@@ -208,6 +226,7 @@ export default function ProfilePage() {
 
         }, 10);
 
+        // Слушатели за промени в други части на приложението
         window.addEventListener('wishlistUpdate', loadProfileData);
         window.addEventListener('storage', loadProfileData);
 
@@ -232,15 +251,17 @@ export default function ProfilePage() {
         });
     };
 
+    // Изчислява кога трябва да се върне наетия филм (7 дни след покупка)
     const getReturnDate = (purchaseDate: string) => {
         const date = new Date(purchaseDate);
         date.setDate(date.getDate() + 7);
         return date.toLocaleDateString('bg-BG');
     };
 
+    // --- Логика: Симулация на изтегляне на филм ---
     const startDownload = (item: LibraryItem) => {
         if (downloadedMovies.includes(item.rental_id)) {
-            showAlert("ВНИМАНИЕ", "Филмът вече е изтеглен. Можете да го скриете.");
+            showAlert("ВНИМАНИЕ", "Филмът вече е изтеглен.");
             return;
         }
 
@@ -250,6 +271,7 @@ export default function ProfilePage() {
         setDownloadingMovie(item.title);
         setDownloadProgress(0);
 
+        // Великденско яйце (Easter Egg) за филма Matrix
         if (isMatrix) {
             const interval = setInterval(() => {
                 setDownloadProgress((prev) => {
@@ -257,6 +279,7 @@ export default function ProfilePage() {
                         clearInterval(interval);
                         setTimeout(() => {
                             setDownloadingMovie(null);
+                            // Истинско изтегляне на файл от папката public
                             const link = document.createElement('a');
                             link.href = '/matrix_trailer.mp4';
                             link.setAttribute('download', 'The_Matrix_Movie.mp4');
@@ -277,6 +300,7 @@ export default function ProfilePage() {
             return;
         }
 
+        // Стандартна симулация за други филми
         const interval = setInterval(() => {
             setDownloadProgress((prev) => {
                 if (prev >= 100) {
@@ -295,6 +319,7 @@ export default function ProfilePage() {
         }, 400);
     };
 
+    // Функция за скриване на елементи (запазва се в localStorage)
     const hideItem = (itemKey: string, itemName: string) => {
         showConfirm("СКРИВАНЕ", `Скриване на ${itemName} от списъка?`, () => {
             const newHiddenList = [...hiddenItems, itemKey];
@@ -303,6 +328,7 @@ export default function ProfilePage() {
         });
     };
 
+    // Потребителска заявка за връщане на нает физически продукт
     const handleRequestReturn = async (rentalId: number) => {
         if (!selectedFile) {
             showAlert("ГРЕШКА", "Прикачете снимка (касетка/диск).");
@@ -334,6 +360,7 @@ export default function ProfilePage() {
         }
     };
 
+    // Логика за прибиране на депозита след одобрено връщане
     const handleClaimDeposit = async (rentalId: number, amount: string) => {
         showConfirm("ВЪЗСТАНОВЯВАНЕ", `Възстановяване на ${amount} EUR?`, async () => {
             try {
@@ -342,7 +369,7 @@ export default function ProfilePage() {
                 });
                 if (res.ok) {
                     showAlert("УСПЕХ!", `Депозитът от ${amount} EUR е възстановен.`);
-                    loadProfileData(); 
+                    loadProfileData();
                 } else {
                     showAlert("ГРЕШКА", "Грешка при възстановяването.");
                 }
@@ -353,23 +380,22 @@ export default function ProfilePage() {
         });
     };
 
+    // --- Филтриране на списъците за показване в интерфейса ---
     if (!mounted || !user) return <div className="min-h-screen bg-[#0a0a0a]" />;
 
+    // Филтрира дигиталните копия, които не са скрити
     const activeDigitalMovies = library.filter(i => {
         const type = (i.purchase_type || '').toString().trim().toLowerCase();
         const isBuy = type !== 'rent';
         const isRent = type === 'rent';
         const status = (i.status || '').toString().trim().toLowerCase();
-        
-        if (isBuy) {
-            return !hiddenItems.includes(`buy-${i.rental_id}`);
-        }
-        if (isRent && status !== 'completed') {
-            return !hiddenItems.includes(`rent-${i.rental_id}`);
-        }
+
+        if (isBuy) return !hiddenItems.includes(`buy-${i.rental_id}`);
+        if (isRent && status !== 'completed') return !hiddenItems.includes(`rent-${i.rental_id}`);
         return false;
     });
 
+    // Филтрира активните наеми
     const activeRentals = library.filter(i => {
         const type = (i.purchase_type || '').toString().trim().toLowerCase();
         const isRent = type === 'rent';
@@ -377,15 +403,18 @@ export default function ProfilePage() {
         return isRent && isNotHidden;
     });
 
+    // Филтрира поръчките
     const activeOrders = orders.filter(o => !hiddenItems.includes(`order-${o.id}`));
 
     return (
         <div className="min-h-screen bg-[#0a0a0a] text-white pt-24 px-6 font-sans relative selection:bg-blue-600">
             <div className="max-w-5xl mx-auto">
 
+                {/* --- ХЕДЪР --- */}
                 <div className="border-l-4 border-blue-600 pl-6 mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <h1 className="text-5xl font-black uppercase tracking-tighter italic leading-none">ПРОФИЛ</h1>
                     <div className="flex gap-4 items-center">
+                        {/* Бутон за изчистване на скритите елементи */}
                         {hiddenItems.length > 0 && (
                             <button
                                 onClick={() => {
@@ -404,12 +433,18 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                    {/* --- ЛЯВА СЕКЦИЯ: ПОТРЕБИТЕЛСКО ИНФО --- */}
                     <div className="bg-[#111] border border-white/5 p-8 shadow-2xl text-center flex flex-col items-center h-fit">
-                        <div className="w-20 h-20 bg-blue-600 flex items-center justify-center rounded-full mb-6 mx-auto font-black text-3xl shadow-[0_0_30px_rgba(37,99,235,0.3)]"> {user.name.charAt(0).toUpperCase()} </div>
+                        <div className="w-20 h-20 bg-blue-600 flex items-center justify-center rounded-full mb-6 mx-auto font-black text-3xl shadow-[0_0_30px_rgba(37,99,235,0.3)]">
+                            {user.name.charAt(0).toUpperCase()}
+                        </div>
                         <h2 className="text-xl font-bold uppercase tracking-tight mb-1 italic">{user.name}</h2>
                         <p className="text-gray-500 text-sm mb-6 uppercase tracking-widest">{user.email}</p>
-                        <span className="bg-blue-600/10 text-[10px] px-3 py-1.5 rounded-full font-bold text-blue-500 border border-blue-500/20 uppercase tracking-widest"> {user.role || 'USER'} </span>
-                       
+                        <span className="bg-blue-600/10 text-[10px] px-3 py-1.5 rounded-full font-bold text-blue-500 border border-blue-500/20 uppercase tracking-widest">
+                            {user.role || 'USER'}
+                        </span>
+
+                        {/* Бутон, видим само за администратори */}
                         {user.role === 'admin' && (
                             <button
                                 onClick={() => {
@@ -423,7 +458,9 @@ export default function ProfilePage() {
                         )}
                     </div>
 
+                    {/* --- ДЯСНА СЕКЦИЯ: СТАТИСТИКА И КАРТИ --- */}
                     <div className="lg:col-span-2 space-y-6">
+                        {/* Броячи за поръчки и любими */}
                         <div className="grid grid-cols-2 gap-4">
                             <div onClick={fetchOrdersList} className="p-6 bg-[#111] border border-white/5 hover:border-blue-500/50 transition duration-300 cursor-pointer group">
                                 <p className="text-4xl font-black text-blue-500 group-hover:scale-105 transition-transform">
@@ -431,13 +468,14 @@ export default function ProfilePage() {
                                 </p>
                                 <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mt-2">ПОРЪЧКИ (НАТИСНИ)</p>
                             </div>
-                            
+
                             <div onClick={fetchWishlistItems} className="p-6 bg-[#111] border border-white/5 hover:border-red-500/50 transition duration-300 cursor-pointer group">
                                 <p className="text-4xl font-black text-red-500 group-hover:scale-105 transition-transform">{wishlistCount}</p>
                                 <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mt-2">В ЛЮБИМИ (НАТИСНИ)</p>
                             </div>
                         </div>
 
+                        {/* Управление на банкови карти */}
                         <div className="bg-[#111] border border-white/5 p-8">
                             <h3 className="text-xs font-black uppercase mb-6 tracking-[0.3em] text-blue-500 italic">МЕТОДИ ЗА ПЛАЩАНЕ</h3>
                             {!showCardForm ? (
@@ -461,7 +499,7 @@ export default function ProfilePage() {
                             ) : (<InteractiveCard submitText="ЗАПАЗИ КАРТАТА" onCancel={() => setShowCardForm(false)} onSuccess={handleCardSuccess} />)}
                         </div>
 
-                        {/* ДИГИТАЛНА БИБЛИОТЕКА */}
+                        {/* Дигитална библиотека (Download секция) */}
                         <div className="bg-[#111] border border-white/5 p-8">
                             <h3 className="text-xs font-black uppercase mb-6 tracking-[0.3em] text-gray-500 italic">ДИГИТАЛНА БИБЛИОТЕКА (Digital Edition)</h3>
                             <div className="space-y-4">
@@ -470,11 +508,12 @@ export default function ProfilePage() {
                                         const isDownloaded = downloadedMovies.includes(item.rental_id);
                                         const isRent = (item.purchase_type || '').toString().trim().toLowerCase() === 'rent';
                                         const itemKey = isRent ? `rent-${item.rental_id}` : `buy-${item.rental_id}`;
-                                        
+
                                         return (
                                             <div key={`${itemKey}-${idx}`} className="p-4 bg-white/5 border border-white/5 flex items-center justify-between group hover:border-blue-500/30 transition">
                                                 <span className={`font-bold uppercase tracking-tight text-sm italic flex items-center gap-2 ${isDownloaded ? 'text-gray-500 line-through' : 'text-white'}`}>
                                                     {item.title}
+                                                    {/* Показване на формата (DVD/VHS) */}
                                                     {item.format && (
                                                         <span className={`text-[8px] px-1.5 py-0.5 font-black not-italic uppercase rounded ${item.format === 'DVD' ? 'bg-blue-500 text-white' : 'bg-yellow-500 text-black'}`}>
                                                             {item.format}
@@ -506,7 +545,7 @@ export default function ProfilePage() {
                             </div>
                         </div>
 
-                        {/* ФИЗИЧЕСКИ НАЕМИ */}
+                        {/* Физически наеми и логика за връщане */}
                         <div className="bg-[#111] border border-white/5 p-8">
                             <h3 className="text-xs font-black uppercase mb-6 tracking-[0.3em] text-red-600 italic">ФИЗИЧЕСКИ НАЕМИ (DVD И КАСЕТКИ)</h3>
                             <div className="space-y-4">
@@ -514,7 +553,7 @@ export default function ProfilePage() {
                                     activeRentals.map((item, idx) => {
                                         const itemStatus = (item.status || '').toString().trim().toLowerCase();
                                         const isRejected = itemStatus === 'rejected' || itemStatus === 'reject';
-                                        
+
                                         return (
                                             <div key={`rent-${item.rental_id}-${idx}`} className="p-4 bg-white/5 border border-white/5 flex flex-col gap-4 group hover:border-red-600/30 transition">
 
@@ -539,7 +578,7 @@ export default function ProfilePage() {
                                                         )}
                                                     </div>
 
-                                                    {/* ЛОГИКА НА БУТОНИТЕ И НАДПИСИТЕ */}
+                                                    {/* Логика на бутоните за състояние на наема */}
                                                     {item.status === 'active' ? (
                                                         <button
                                                             onClick={() => {
@@ -572,7 +611,7 @@ export default function ProfilePage() {
                                                         </div>
                                                     ) : item.status === 'returned' ? (
                                                         <div className="flex items-center gap-3">
-                                                            <button 
+                                                            <button
                                                                 onClick={() => handleClaimDeposit(item.rental_id, item.deposit_amount)}
                                                                 className="bg-green-600 hover:bg-white hover:text-black border border-green-600 px-4 py-2 text-[9px] font-black uppercase transition-all animate-pulse hover:animate-none"
                                                             >
@@ -599,6 +638,7 @@ export default function ProfilePage() {
                                                     )}
                                                 </div>
 
+                                                {/* Секция за прикачване на снимка при връщане */}
                                                 {uploadingRentalId === item.rental_id && (
                                                     <div className="mt-2 p-4 border-t border-white/10 bg-black/20 space-y-3">
                                                         <p className="text-[10px] uppercase font-bold text-gray-400">Прикачи снимка:</p>
@@ -635,7 +675,9 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-            {/* МОДАЛ ЗА АДМИНИСТРАТОР */}
+            {/* --- МОДАЛИ (Pop-ups) --- */}
+
+            {/* Модал за Админа: Списък със снимки за одобрение на връщане */}
             {showAdminModal && (
                 <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 backdrop-blur-md p-6">
                     <div className="bg-[#111] border border-red-600/50 p-10 max-w-4xl w-full shadow-[0_0_100px_rgba(220,38,38,0.1)] overflow-y-auto max-h-[85vh]">
@@ -643,7 +685,7 @@ export default function ProfilePage() {
                             <h2 className="text-3xl font-black uppercase italic tracking-tighter text-red-500">ЗАЯВКИ ЗА ВРЪЩАНЕ</h2>
                             <button onClick={() => setShowAdminModal(false)} className="text-gray-500 hover:text-white transition-colors text-xs font-black uppercase tracking-widest">[ ЗАТВОРИ ]</button>
                         </div>
-                       
+
                         <div className="space-y-6">
                             {pendingReturns.length > 0 ? pendingReturns.map((pr, idx) => (
                                 <div key={idx} className="p-4 bg-white/5 border border-white/10 flex flex-col sm:flex-row gap-6 hover:border-red-600/30 transition-colors">
@@ -676,7 +718,7 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            {/* МОДАЛ ЗА ПОРЪЧКИ */}
+            {/* Модал: История на поръчките */}
             {showOrdersModal && (
                 <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 backdrop-blur-md p-6">
                     <div className="bg-[#111] border border-white/10 p-10 max-w-2xl w-full shadow-[0_0_100px_rgba(37,99,235,0.1)] overflow-y-auto max-h-[85vh]">
@@ -687,10 +729,10 @@ export default function ProfilePage() {
                         <div className="space-y-6">
                             {activeOrders.length > 0 ? activeOrders.map((order) => (
                                 <div key={order.id} className="p-6 bg-white/5 border border-white/5 group hover:border-blue-600/30 transition relative">
+                                    {/* Бутон за скриване на поръчката */}
                                     <button
                                         onClick={() => hideItem(`order-${order.id}`, `Поръчка #${order.id}`)}
                                         className="absolute top-4 right-4 text-gray-600 hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
-                                        title="Скрий поръчката"
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                                     </button>
@@ -713,7 +755,7 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            {/* МОДАЛ ЗА ЛЮБИМИ ФИЛМИ */}
+            {/* Модал: Любими филми (Wishlist) */}
             {showWishlistModal && (
                 <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/95 backdrop-blur-md p-6">
                     <div className="bg-[#111] border border-red-600/20 p-10 max-w-2xl w-full shadow-[0_0_100px_rgba(220,38,38,0.1)] overflow-y-auto max-h-[85vh]">
@@ -724,11 +766,11 @@ export default function ProfilePage() {
                         <div className="space-y-4">
                             {wishlistItems.length > 0 ? (
                                 wishlistItems.map((item, idx) => (
-                                    <div 
-                                        key={`wishlist-${item.id}-${idx}`} 
+                                    <div
+                                        key={`wishlist-${item.id}-${idx}`}
                                         onClick={() => {
                                             setShowWishlistModal(false);
-                                            router.push(`/movie/${item.id}`); 
+                                            router.push(`/movie/${item.id}`);
                                         }}
                                         className="p-6 bg-white/5 border border-white/5 hover:border-red-500/50 transition cursor-pointer group flex items-center justify-between"
                                     >
@@ -748,13 +790,14 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            {/* МОДАЛ ЗА ИЗТЕГЛЯНЕ */}
+            {/* Модал: Лента за прогрес на изтегляне */}
             {downloadingMovie && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-6">
                     <div className="bg-[#111] border border-blue-600/30 p-10 max-w-md w-full shadow-[0_0_50px_rgba(37,99,235,0.2)] text-white">
                         <h3 className="text-xs font-black uppercase tracking-[0.3em] text-blue-500 mb-2 italic">Downloading Content</h3>
                         <p className="text-2xl font-black uppercase tracking-tighter italic mb-8">{downloadingMovie}</p>
                         <div className="w-full h-1 bg-white/5 mb-4 overflow-hidden">
+                            {/* Визуална прогрес лента */}
                             <div className="h-full bg-blue-600 transition-all duration-300 ease-out" style={{ width: `${downloadProgress}%` }} />
                         </div>
                         <div className="flex justify-between items-end">
@@ -765,7 +808,7 @@ export default function ProfilePage() {
                 </div>
             )}
 
-            {/* УНИВЕРСАЛЕН МОДАЛ ЗА СЪОБЩЕНИЯ */}
+            {/* УНИВЕРСАЛЕН МОДАЛ ЗА СЪОБЩЕНИЯ (Alert/Confirm) */}
             {customModal.isOpen && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
                     <div className="bg-[#111] border border-white/10 p-8 max-w-md w-full shadow-2xl text-center">
