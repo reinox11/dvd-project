@@ -21,8 +21,14 @@ const PORT: number = Number(process.env.PORT) || 5000;
 // 🔥 ТУК ДОБАВЯМЕ ЛИНКА ОТ .ENV
 const clientUrl = process.env.CLIENT_URL;
 
+const allowedOrigins = [
+    process.env.CLIENT_URL?.trim(),
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+].filter((origin): origin is string => Boolean(origin));
+
 app.use(cors({
-    origin: clientUrl,
+    origin: allowedOrigins,
     credentials: true
 }));
 
