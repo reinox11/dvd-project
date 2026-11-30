@@ -1,5 +1,5 @@
 ﻿'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AdminEditModal from '@/components/AdminEditModal';
@@ -34,7 +34,7 @@ interface MovieCardProps {
     updateStock: (productId: number, addAmount: number, type: 'dvd' | 'vhs') => void;
 }
 
-export default function Home() {
+function HomeContent() {
     // --- State мениджмънт ---
     const [products, setProducts] = useState<Movie[]>([]); // Всички филми от базата
     const [likedMovieIds, setLikedMovieIds] = useState<number[]>([]); // Списък с ID-та на любими филми
@@ -302,17 +302,29 @@ export default function Home() {
     );
 }
 
+export default function Home() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+            <HomeContent />
+        </Suspense>
+    );
+}
+
 // --- КОМПОНЕНТ: КАРТА НА ФИЛМ ---
 function MovieCard({ movie, user, onEdit, likedMovieIds, toggleWishlist, addToCart, updateStock }: MovieCardProps) {
     const isLiked = likedMovieIds.includes(movie.id);
 
     // Помощна функция за определяне на пътя към изображението
     const getImageSrc = () => {
-        if (movie.image_url && movie.image_url !== "") {
-            return `${process.env.NEXT_PUBLIC_API_URL}/uploads/${movie.image_url}`;
+        const url = movie.image_url?.trim();
+        if (url) {
+            if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+                return url;
+            }
+            const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+            return `${baseUrl}/uploads/${url}`;
         }
-        const name = movie.title.toLowerCase().trim().replace(/&/g, '').replace(/[^\w\sа-яА-Я-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
-        return `/${name}.jpg`;
+        return "/hero-cinema.jpg";
     };
 
     return (

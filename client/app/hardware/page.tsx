@@ -161,7 +161,7 @@ export default function HardwarePage() {
         if (imageFile) formData.append('image', imageFile);
 
         const isEdit = !!editingItem?.id;
-        const url = isEdit ? `${process.env.NEXT_PUBLIC_API_URL}/hardware/${editingItem.id}` : 'http://localhost:5000/hardware';
+        const url = isEdit ? `${process.env.NEXT_PUBLIC_API_URL}/hardware/${editingItem.id}` : '${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/hardware';
         const method = isEdit ? 'PUT' : 'POST';
 
         fetch(url, { method, body: formData })

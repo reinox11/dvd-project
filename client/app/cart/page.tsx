@@ -1,5 +1,5 @@
 ﻿'use client';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -18,7 +18,7 @@ interface CartItem {
     category?: string; // 🔥 ДОБАВЕНО: За да различаваме филми от техника/мърч
 }
 
-export default function CartPage() {
+function CartContent() {
     const router = useRouter();
     const [mounted, setMounted] = useState(false);
     const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -61,7 +61,7 @@ export default function CartPage() {
     };
 
     const getImageSrc = (item: CartItem) => {
-        if (item.image_url) return `http://localhost:5000/uploads/${item.image_url}`;
+        if (item.image_url) return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/uploads/${item.image_url}`;
         return `/${item.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
     };
 
@@ -79,7 +79,7 @@ export default function CartPage() {
                         {cartItems.map((item, index) => {
                             const isRent = item.orderType === 'rent';
                             const isVhs = item.format?.toUpperCase() === 'VHS';
-                            
+
                             // 🔥 ЛОГИКА: Проверяваме дали категорията е "Филми"
                             // (Ако името в базата ти е "Movies", смени го тук)
                             const isMovie = item.category === 'Филми';
@@ -94,7 +94,7 @@ export default function CartPage() {
 
                                         <div className="relative w-24 h-32 border border-white/10 shrink-0 overflow-hidden">
                                             <img src={getImageSrc(item)} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500" alt="" />
-                                            
+
                                             {/* 🔥 ФИКС 1: Показваме малкия бейдж само ако е филм */}
                                             {isMovie && (
                                                 <div className={`absolute top-0 right-0 px-2 py-0.5 text-[9px] font-black ${isVhs ? 'bg-red-600' : 'bg-blue-600'}`}>
@@ -108,7 +108,7 @@ export default function CartPage() {
 
                                             <div className="flex flex-col gap-2">
                                                 <div className="flex items-center gap-4">
-                                                    
+
                                                     {/* 🔥 ФИКС 2: Показваме етикета (Digital Disk/Analog Tape) само ако е филм */}
                                                     {isMovie && (
                                                         <span className={`${isVhs ? 'bg-red-600' : 'bg-blue-600'} text-[9px] px-2 py-0.5 font-bold tracking-widest`}>
@@ -163,5 +163,13 @@ export default function CartPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+export default function CartPage() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+            <CartContent />
+        </Suspense>
     );
 }

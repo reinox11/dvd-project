@@ -77,7 +77,7 @@ export default function CheckoutPage() {
     // 🔄 ФУНКЦИЯ: Извличане на запазени карти
     const fetchPaymentMethods = useCallback(async (email: string) => {
         try {
-            const res = await fetch(`http://localhost:5000/payments/methods/${email}`);
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/payments/methods/${email}`);
             if (res.ok) {
                 const data = await res.json();
                 setSavedCards(Array.isArray(data) ? data : []);
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
         setIsProcessing(true);
 
         try {
-            const response = await fetch('http://localhost:5000/orders', {
+            const response = await fetch('${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/orders', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

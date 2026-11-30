@@ -49,7 +49,7 @@ export default function Register() {
             }
         } catch (error) {
             // Ако сървърът изобщо не е пуснат
-            toast.error('Сървърът не отговаря (Провери порт 5000)', { id: loadingToast });
+            toast.error('Сървърът не отговаря (Провери порт 5001)', { id: loadingToast });
         } finally {
             setIsLoading(false); // Спираме режима на зареждане, независимо от резултата
         }

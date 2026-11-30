@@ -192,18 +192,15 @@ export default function MovieDetailsPage() {
 
     // Функция за определяне на пътя към изображението (качено или локално)
     const getImageSrc = () => {
-        if (!movie) return "/hero-cinema.jpg";
-        if (movie.image_url && movie.image_url !== "") {
-            return `${process.env.NEXT_PUBLIC_API_URL}/uploads/${movie.image_url}`;
+    const url = movie?.image_url?.trim();
+    if (url) {
+        if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/")) {
+            return url;
         }
-        // Fallback: генериране на име на файл от заглавието
-        const name = movie.title.toLowerCase().trim()
-            .replace(/&/g, '')
-            .replace(/[^\w\sа-яА-Я-]/g, '')
-            .replace(/\s+/g, '-')
-            .replace(/-+/g, '-');
-        return `/${name}.jpg`;
-    };
+       const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
+    }
+    return "/hero-cinema.jpg";
+};
 
     // Рендериране при зареждане или липсващ филм
     if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center text-white italic tracking-widest font-black uppercase">Зареждане...</div>;

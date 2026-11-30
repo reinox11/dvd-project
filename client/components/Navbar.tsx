@@ -1,6 +1,6 @@
 ﻿'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 // Дефинираме интерфейс за типа данни на потребителя
@@ -10,7 +10,7 @@ interface UserData {
     email: string;
 }
 
-export default function Navbar() {
+function NavbarContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname(); // Взимаме текущия път, за да следим за промени
@@ -278,5 +278,13 @@ export default function Navbar() {
                 </div>
             </div>
         </header>
+    );
+}
+
+export default function Navbar() {
+    return (
+        <Suspense fallback={<header className="bg-black h-[80px] md:h-[120px] w-full border-b border-gray-800" />}>
+            <NavbarContent />
+        </Suspense>
     );
 }

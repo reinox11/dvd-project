@@ -178,7 +178,7 @@ export default function MerchPage() {
         if (imageFile) formData.append('image', imageFile);
 
         const isEdit = !!editingItem?.id;
-        const url = isEdit ? `${process.env.NEXT_PUBLIC_API_URL}/merch/${editingItem.id}` : 'http://localhost:5000/merch';
+        const url = isEdit ? `${process.env.NEXT_PUBLIC_API_URL}/merch/${editingItem.id}` : '${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/merch';
         const method = isEdit ? 'PUT' : 'POST';
 
         fetch(url, { method, body: formData })
