@@ -923,6 +923,10 @@ app.get('/library/:email', async (req, res) => {
     }
 });
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Сървърът работи на порт ${PORT}`);
 });
