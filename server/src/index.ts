@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
 import bcrypt from 'bcrypt';
-import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
+import { v2 as cloudinary, UploadApiResponse, UploadApiErrorResponse } from 'cloudinary';
 
 dotenv.config();
 
@@ -60,14 +60,14 @@ cloudinary.config({
 
 const upload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: 10 * 1024 * 1024 }, // до 10 MB
+    limits: { fileSize: 10 * 1024 * 1024 },
 });
 
 function uploadToCloudinary(buffer: Buffer, folder = 'dvd-project'): Promise<UploadApiResponse> {
     return new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
             { folder, resource_type: 'image' },
-            (error, result) => {
+            (error: UploadApiErrorResponse | undefined, result: UploadApiResponse | undefined) => {
                 if (error || !result) {
                     return reject(error || new Error('Cloudinary upload failed'));
                 }
