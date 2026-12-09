@@ -2,11 +2,10 @@
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { Pool } from 'pg';
-import path from 'path';
 import multer from 'multer';
-import nodemailer from 'nodemailer'; 
-import fs from 'fs';
-import bcrypt from 'bcrypt'; // 🔥 ДОБАВЕН ИМПОРТ ЗА BCRYPT
+import nodemailer from 'nodemailer';
+import bcrypt from 'bcrypt';
+import { v2 as cloudinary, UploadApiResponse } from 'cloudinary';
 
 dotenv.config();
 
@@ -17,9 +16,6 @@ const pool = new Pool({
 
 const app = express();
 const PORT: number = Number(process.env.PORT) || 5000;
-
-// 🔥 ТУК ДОБАВЯМЕ ЛИНКА ОТ .ENV
-const clientUrl = process.env.CLIENT_URL;
 
 const allowedOrigins = [
     process.env.CLIENT_URL?.trim(),
@@ -34,66 +30,62 @@ app.use(cors({
 
 app.use(express.json());
 
-
 // ---------------------------------------------------------
-// 📧 CONFIGURATION: NODEMAILER (ЗАЩИТЕН)
+// CONFIGURATION: NODEMAILER
 // ---------------------------------------------------------
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-        user: process.env.EMAIL_USER, // 🔥 Взима мейла от .env
-        pass: process.env.EMAIL_PASS  // 🔥 Взима тайната парола от .env
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS
     }
 });
 
-// Проверка на връзката с имейл сървъра при старт
-transporter.verify((error, success) => {
+transporter.verify((error) => {
     if (error) {
-        console.log("❌ Email server error:", error);
+        console.log("Email server error:", error);
     } else {
-        console.log("✅ Email server is ready to send messages");
+        console.log("Email server is ready to send messages");
     }
 });
 
-// --- БЛОК ЗА MULTER ---
-
-// 1. Пътища до папките
-const uploadPath = path.join(process.cwd(), 'uploads');
-const rentalsPath = path.join(uploadPath, 'rentals');
-
-// 2. Автоматично създаване на папките, ако липсват
-if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
-if (!fs.existsSync(rentalsPath)) fs.mkdirSync(rentalsPath, { recursive: true });
-
-// 3. Умна конфигурация на хранилището
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        // Ако в URL-а на заявката има думата 'return', пращаме в /rentals
-        if (req.originalUrl.includes('return')) {
-            cb(null, rentalsPath);
-        } else {
-            cb(null, uploadPath);
-        }
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        cb(null, uniqueSuffix + '-' + file.originalname);
-    }
+// ---------------------------------------------------------
+// CONFIGURATION: CLOUDINARY & MULTER (MEMORY STORAGE)
+// ---------------------------------------------------------
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-const upload = multer({ storage: storage });
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024 }, // до 10 MB
+});
 
-// Сервиране на статичните файлове (за да ги виждаш в браузъра)
-app.use('/uploads', express.static(uploadPath));
-
-// --- КРАЙ НА ЗАМЯНАТА ---
+function uploadToCloudinary(buffer: Buffer, folder = 'dvd-project'): Promise<UploadApiResponse> {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+            { folder, resource_type: 'image' },
+            (error, result) => {
+                if (error || !result) {
+                    return reject(error || new Error('Cloudinary upload failed'));
+                }
+                resolve(result);
+            }
+        );
+        stream.end(buffer);
+    });
+}
 
 const handleError = (res: Response, err: unknown, message: string) => {
-    console.error(`❌ ${message}:`, err);
+    console.error(`${message}:`, err);
     res.status(500).json({ error: err instanceof Error ? err.message : "Unknown error" });
 };
 
-// АДМИН КОНТРОЛА ОТНОСНО ВРЪЩАНИЯТА НА ФИЛМИ И ДИСКОВЕ 
+// ---------------------------------------------------------
+// ADMIN & RENTALS
+// ---------------------------------------------------------
 
 app.get('/admin/active-rentals', async (req, res) => {
     try {
@@ -106,10 +98,11 @@ app.get('/admin/active-rentals', async (req, res) => {
              ORDER BY ul.due_date ASC`
         );
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Admin rentals error"); }
+    } catch (err) {
+        handleError(res, err, "Admin rentals error");
+    }
 });
 
-// 🔥 МАРШРУТ ЗА АДМИНИСТРАТОРА: ВИЖ ПРЕСРОЧЕНИТЕ НАЕМИ
 app.get('/admin/overdue-rentals', async (req, res) => {
     try {
         const result = await pool.query(
@@ -119,7 +112,7 @@ app.get('/admin/overdue-rentals', async (req, res) => {
              JOIN users u ON LOWER(ul.user_email) = LOWER(u.email)
              WHERE ul.purchase_type = 'rent' 
                AND ul.status = 'active' 
-               AND ul.due_date < NOW() -- Проверява дали крайният срок е минал
+               AND ul.due_date < NOW()
              ORDER BY ul.due_date ASC`
         );
         res.json(result.rows);
@@ -128,7 +121,6 @@ app.get('/admin/overdue-rentals', async (req, res) => {
     }
 });
 
-// 1. Маршрут за админа да вижда ВСИЧКИ чакащи заявки за връщане
 app.get('/admin/pending-returns', async (req, res) => {
     try {
         const result = await pool.query(
@@ -140,15 +132,14 @@ app.get('/admin/pending-returns', async (req, res) => {
              ORDER BY ul.return_date ASC`
         );
         res.json(result.rows);
-    } catch (err) { 
-        handleError(res, err, "Грешка при взимане на чакащи връщания"); 
+    } catch (err) {
+        handleError(res, err, "Грешка при зареждане на чакащи връщания");
     }
 });
 
-// 2. Маршрут за админа да ОДОБРЯВА или ОТХВЪРЛЯ връщането
 app.patch('/admin/process-return-request/:rentalId', async (req, res) => {
     const { rentalId } = req.params;
-    const { action, reason } = req.body; // 🔥 ДОБАВЕНО: Взимаме и reason (причината) от фронтенда
+    const { action, reason } = req.body;
 
     try {
         if (action === 'approve') {
@@ -156,33 +147,31 @@ app.patch('/admin/process-return-request/:rentalId', async (req, res) => {
                 "UPDATE user_library SET status = 'returned' WHERE id = $1",
                 [rentalId]
             );
-            res.json({ message: "Връщането е одобрено успешно!" });
+            res.json({ message: "Връщането е одобрено!" });
         } else if (action === 'reject') {
-            // 🔥 ПРОМЯНА: Статусът вече става 'rejected', и записваме причината!
             await pool.query(
                 "UPDATE user_library SET status = 'rejected', return_reason = $2, return_image_url = null WHERE id = $1",
                 [rentalId, reason || null]
             );
-            res.json({ message: "Заявката е отхвърлена. Потребителят ще трябва да прати нова снимка." });
+            res.json({ message: "Връщането е отказано." });
         } else {
             res.status(400).json({ error: "Невалидно действие." });
         }
     } catch (err) {
-        handleError(res, err, "Грешка при обработка на заявката за връщане");
+        handleError(res, err, "Грешка при обработка на заявка за връщане");
     }
 });
 
-// Маршрут за връщане на филм със снимка за доказателство
 app.post('/library/return/:rentalId', upload.single('return_image'), async (req, res) => {
     const { rentalId } = req.params;
-    const fileName = req.file ? req.file.filename : null;
 
-    if (!fileName) {
-        return res.status(400).json({ error: "Трябва да прикачите снимка на продукта при връщане." });
+    if (!req.file) {
+        return res.status(400).json({ error: "Моля качете снимка при връщане." });
     }
 
     try {
-        // 1. Обновяваме статуса на 'pending' и записваме името на снимката
+        const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/rentals');
+
         const result = await pool.query(
             `UPDATE user_library 
              SET status = 'return_pending', 
@@ -190,26 +179,23 @@ app.post('/library/return/:rentalId', upload.single('return_image'), async (req,
                  return_date = NOW() 
              WHERE id = $2 
              RETURNING *`,
-            [fileName, rentalId]
+            [uploaded.secure_url, rentalId]
         );
 
         if (result.rows.length === 0) {
-            return res.status(404).json({ error: "Наемът не е намерен." });
+            return res.status(404).json({ error: "Записът не е намерен." });
         }
 
         res.json({
-            message: "Заявката за връщане е изпратена! Админ ще я прегледа.",
+            message: "Заявката за връщане е изпратена!",
             rental: result.rows[0]
         });
-
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Грешка при обработка на връщането." });
+        res.status(500).json({ error: "Грешка при връщане на наем." });
     }
 });
 
-
-// Синхронизирахме името на маршрута с това, което вика фронтенда (/library/claim-deposit)
 app.post('/library/claim-deposit/:id', async (req, res) => {
     const { id } = req.params;
     try {
@@ -217,37 +203,40 @@ app.post('/library/claim-deposit/:id', async (req, res) => {
             "UPDATE user_library SET status = 'completed', deposit_amount = 0 WHERE id = $1",
             [id]
         );
-        
-        res.json({ message: "Депозитът е възстановен успешно!" });
+        res.json({ message: "Депозитът е обработен!" });
     } catch (err: unknown) {
-        console.error("Грешка при връщане на депозит:", err);
-
+        console.error("Грешка при депозит:", err);
         if (err instanceof Error) {
             res.status(500).json({ error: err.message });
         } else {
-            res.status(500).json({ error: "Възникна неочаквана грешка при базата данни." });
+            res.status(500).json({ error: "Неочаквана грешка при депозит." });
         }
     }
 });
+
 // ---------------------------------------------------------
-// 🚀 ПРОДУКТИ И АВТЕНТИКАЦИЯ
+// PRODUCTS (MOVIES)
 // ---------------------------------------------------------
 
 app.get('/products', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM products ORDER BY id ASC');
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Database error"); }
+    } catch (err) {
+        handleError(res, err, "Database error");
+    }
 });
 
 app.get('/products/:id', async (req, res) => {
     try {
         const result = await pool.query('SELECT * FROM products WHERE id = $1', [req.params.id]);
         if (result.rows.length === 0) {
-            return res.status(404).json({ error: "Филмът не е намерен" });
+            return res.status(404).json({ error: "Продуктът не е намерен" });
         }
         res.json(result.rows[0]);
-    } catch (err) { handleError(res, err, "Fetch single product error"); }
+    } catch (err) {
+        handleError(res, err, "Fetch single product error");
+    }
 });
 
 app.post('/products', upload.single('image'), async (req, res) => {
@@ -255,7 +244,12 @@ app.post('/products', upload.single('image'), async (req, res) => {
         const { title, description, price_buy, price_rent, category, trailer_url, stock_vhs, stock_dvd } = req.body;
 
         const categoryArray = typeof category === 'string' ? category.split(',') : category;
-        const imageUrl = req.file ? req.file.filename : null;
+        let imageUrl: string | null = null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/products');
+            imageUrl = uploaded.secure_url;
+        }
 
         const result = await pool.query(
             "INSERT INTO products (title, description, price_buy, price_rent, image_url, category, trailer_url, stock_vhs, stock_dvd) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *",
@@ -264,51 +258,54 @@ app.post('/products', upload.single('image'), async (req, res) => {
 
         res.status(201).json(result.rows[0]);
     } catch (err) {
-        console.error("Грешка при POST /products:", err);
-        res.status(500).json({ error: "Грешка при добавяне на филм" });
+        console.error("Грешка POST /products:", err);
+        res.status(500).json({ error: "Грешка при добавяне на продукт" });
     }
 });
 
-// 🔥 НОВО: РЕДАКТИРАНЕ НА ФИЛМ (PUT)
 app.put('/products/:id', upload.single('image'), async (req, res) => {
     try {
         const { id } = req.params;
         const { title, description, price_buy, price_rent, category, trailer_url, stock_vhs, stock_dvd } = req.body;
 
         const categoryArray = typeof category === 'string' ? category.split(',') : category;
-        let imageUrl = req.body.image_url;
-        if (req.file) imageUrl = req.file.filename;
+        let imageUrl: string | null = req.body.image_url || null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/products');
+            imageUrl = uploaded.secure_url;
+        }
 
         const result = await pool.query(
             "UPDATE products SET title = $1, description = $2, price_buy = $3, price_rent = $4, image_url = $5, category = $6, trailer_url = $7, stock_vhs = $8, stock_dvd = $9 WHERE id = $10 RETURNING *",
             [title, description, price_buy, price_rent, imageUrl, categoryArray, trailer_url, stock_vhs, stock_dvd, id]
         );
 
-        if (result.rows.length === 0) return res.status(404).json({ error: "Филмът не е намерен" });
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Продуктът не е намерен" });
+        }
+
         res.json(result.rows[0]);
     } catch (err) {
-        handleError(res, err, "Грешка при обновяване на филм");
+        handleError(res, err, "Грешка при редакция на продукт");
     }
-}); 
+});
 
-// 🔥 НОВО: ИЗТРИВАНЕ НА ФИЛМ (DELETE)
 app.delete('/products/:id', async (req, res) => {
     try {
         const { id } = req.params;
         await pool.query("DELETE FROM products WHERE id = $1", [id]);
-        res.json({ message: "Успешно изтрит филм" });
+        res.json({ message: "Продуктът е изтрит" });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Грешка при изтриване на филм" });
+        res.status(500).json({ error: "Грешка при изтриване на продукт" });
     }
 });
 
-// 🔥 НОВО: МАРШРУТ ЗА БЪРЗА ПРОМЯНА НА СКЛАД НА ФИЛМИ (PATCH)
 app.patch('/products/:id/stock', async (req, res) => {
     const { id } = req.params;
-    const { newStock, type } = req.body; // Вземаме новата стойност и типа (dvd или vhs)
+    const { newStock, type } = req.body;
 
-    // Проверка за сигурност - коя колона ще обновяваме
     const column = type === 'vhs' ? 'stock_vhs' : 'stock_dvd';
 
     try {
@@ -322,17 +319,20 @@ app.patch('/products/:id/stock', async (req, res) => {
         }
 
         res.json({
-            message: "Складът е обновен!",
+            message: "Наличността е обновена!",
             stock_vhs: result.rows[0].stock_vhs,
             stock_dvd: result.rows[0].stock_dvd
         });
     } catch (err) {
         console.error(err);
-        res.status(500).json({ message: "Грешка при PATCH склад" });
+        res.status(500).json({ message: "Грешка при PATCH наличност" });
     }
 });
 
-// 🔥 МАРШРУТ ЗА СКЛАД НА ТЕХНИКА (HARDWARE)
+// ---------------------------------------------------------
+// HARDWARE
+// ---------------------------------------------------------
+
 app.patch('/hardware/:id/stock', async (req, res) => {
     const { id } = req.params;
     const { newStock } = req.body;
@@ -344,108 +344,171 @@ app.patch('/hardware/:id/stock', async (req, res) => {
         );
 
         if (result.rows.length === 0) {
-            return res.status(404).json({ error: "Техниката не е намерена" });
+            return res.status(404).json({ error: "Устройството не е намерено" });
         }
 
-        res.json({ message: "Успешно обновена техника", stock: result.rows[0].stock });
+        res.json({ message: "Наличността е обновена", stock: result.rows[0].stock });
     } catch (err) {
-        console.error("Грешка при промяна на склад хардуер:", err);
-        res.status(500).json({ error: "Грешка в базата данни" });
+        console.error("Грешка при обновяване на наличност хардуер:", err);
+        res.status(500).json({ error: "Грешка при обновяване" });
     }
 });
 
-// 🔥 РЕДАКТИРАНЕ НА ТЕХНИКА (PUT)
 app.put('/hardware/:id', upload.single('image'), async (req, res) => {
     try {
         const { id } = req.params;
         const { title, description, price, category, stock } = req.body;
 
-        // Логика за запазване на старата снимка
-        let imageUrl = req.body.image_url;
-        if (req.file) imageUrl = req.file.filename;
+        let imageUrl: string | null = req.body.image_url || null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/hardware');
+            imageUrl = uploaded.secure_url;
+        }
 
         const result = await pool.query(
             "UPDATE hardware SET title = $1, description = $2, price = $3, category = $4, image_url = $5, stock = $6 WHERE id = $7 RETURNING *",
             [title, description, price, category, imageUrl, stock, id]
         );
 
-        if (result.rows.length === 0) return res.status(404).json({ error: "Не е намерено" });
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Устройството не е намерено" });
+        }
+
         res.json(result.rows[0]);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Грешка при обновяване на техника" });
+        res.status(500).json({ error: "Грешка при редакция на хардуер" });
     }
 });
 
-// 🔥 ИЗТРИВАНЕ НА ТЕХНИКА (DELETE)
 app.delete('/hardware/:id', async (req, res) => {
     try {
         const { id } = req.params;
         await pool.query("DELETE FROM hardware WHERE id = $1", [id]);
-        res.json({ message: "Успешно изтрита техника" });
+        res.json({ message: "Устройството е изтрито" });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Грешка при изтриване" });
     }
 });
 
-// 🔥 ПРОМЕНЕН МАРШРУТ ЗА РЕГИСТРАЦИЯ
+app.get('/hardware', async (req, res) => {
+    const category = req.query.category as string | undefined;
+    try {
+        const result = category
+            ? await pool.query("SELECT * FROM hardware WHERE category = $1 ORDER BY created_at DESC", [category])
+            : await pool.query("SELECT * FROM hardware ORDER BY created_at DESC");
+        res.json(result.rows);
+    } catch (err) {
+        handleError(res, err, "Hardware list error");
+    }
+});
+
+app.get('/hardware/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const result = await pool.query("SELECT * FROM hardware WHERE id = $1", [id]);
+        if (result.rows.length === 0) {
+            return res.status(404).json({ message: "Устройството не е намерено" });
+        }
+        res.json(result.rows[0]);
+    } catch (err) {
+        handleError(res, err, "Hardware single item error");
+    }
+});
+
+app.post('/hardware', upload.single('image'), async (req, res) => {
+    const { title, description, price, category } = req.body;
+    try {
+        let imageUrl: string | null = null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/hardware');
+            imageUrl = uploaded.secure_url;
+        }
+
+        const sql = "INSERT INTO hardware (title, description, price, category, image_url) VALUES ($1, $2, $3, $4, $5) RETURNING id";
+        const result = await pool.query(sql, [title, description, price, category, imageUrl]);
+        res.json({ message: "Добавено успешно!", id: result.rows[0].id });
+    } catch (err) {
+        handleError(res, err, "Hardware POST error");
+    }
+});
+
+app.get('/hardware-reviews/:id', async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT * FROM hardware_reviews WHERE hardware_id = $1 ORDER BY created_at DESC",
+            [req.params.id]
+        );
+        res.json(result.rows);
+    } catch (err) {
+        handleError(res, err, "Hardware reviews fetch error");
+    }
+});
+
+app.post('/hardware-reviews', async (req, res) => {
+    const { hardware_id, user_name, rating, comment } = req.body;
+    try {
+        const sql = "INSERT INTO hardware_reviews (hardware_id, user_name, rating, comment) VALUES ($1, $2, $3, $4)";
+        await pool.query(sql, [hardware_id, user_name, rating, comment]);
+        res.json({ message: "Отзивът е добавен!" });
+    } catch (err) {
+        handleError(res, err, "Hardware review post error");
+    }
+});
+
+// ---------------------------------------------------------
+// AUTH (REGISTER & LOGIN)
+// ---------------------------------------------------------
+
 app.post('/register', async (req: Request, res: Response) => {
     const { name, email, password } = req.body;
     try {
         const userCheck = await pool.query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [email]);
         if (userCheck.rows.length > 0) {
-            return res.status(400).json({ error: "Този имейл вече е регистриран!" });
+            return res.status(400).json({ error: "Вече съществува потребител с този имейл!" });
         }
 
-        // 1. Дефинираме "солта" (salt). Повече рундове = по-сигурно, но по-бавно. 10 е стандарт.
         const saltRounds = 10;
-        // 2. Хешираме паролата асинхронно
         const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-        // 3. Записваме ХЕШИРАНАТА парола в базата, а НЕ оригиналната
         const result = await pool.query(
             'INSERT INTO users (name, email, password, role) VALUES ($1, LOWER($2), $3, $4) RETURNING *',
             [name, email, hashedPassword, 'user']
         );
 
-        res.json({ message: "Успешна регистрация!", user: result.rows[0] });
+        res.json({ message: "Регистрацията е успешна!", user: result.rows[0] });
     } catch (err) {
         handleError(res, err, "Registration error");
     }
 });
 
-// 🔥 ПРОМЕНЕН МАРШРУТ ЗА ВХОД (ЛОГИН)
 app.post('/login', async (req: Request, res: Response): Promise<any> => {
     const { email, password } = req.body;
     try {
-        // 1. Първо намираме потребителя по имейл
         const result = await pool.query('SELECT * FROM users WHERE LOWER(email) = LOWER($1)', [email]);
-        
-        // Ако няма такъв имейл, връщаме грешка
+
         if (result.rows.length === 0) {
-            return res.status(401).json({ error: "Грешни данни" });
+            return res.status(401).json({ error: "Невалиден имейл или парола" });
         }
 
         const user = result.rows[0];
-
-        // 2. Сравняваме въведената парола с хешираната от базата данни
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
-        // Ако паролите не съвпадат, връщаме грешка
         if (!isPasswordValid) {
-            return res.status(401).json({ error: "Грешни данни" });
+            return res.status(401).json({ error: "Невалиден имейл или парола" });
         }
 
-        // Ако всичко е наред, връщаме потребителя (може да помислиш за JWT токени тук в бъдеще)
         res.json({ user });
-    } catch (err) { 
-        handleError(res, err, "Login error"); 
+    } catch (err) {
+        handleError(res, err, "Login error");
     }
 });
 
 // ---------------------------------------------------------
-// 💳 ПЛАТЕЖНИ МЕТОДИ
+// PAYMENT METHODS
 // ---------------------------------------------------------
 
 app.get('/payments/methods/:email', async (req, res) => {
@@ -455,7 +518,9 @@ app.get('/payments/methods/:email', async (req, res) => {
             [req.params.email]
         );
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Fetch cards error"); }
+    } catch (err) {
+        handleError(res, err, "Fetch cards error");
+    }
 });
 
 app.post('/payments/add', async (req, res) => {
@@ -465,19 +530,23 @@ app.post('/payments/add', async (req, res) => {
             'INSERT INTO payment_methods (user_email, card_brand, card_holder, last_four, expiry_date) VALUES (LOWER($1), $2, $3, $4, $5)',
             [user_email, card_brand, card_holder, last_four, expiry_date]
         );
-        res.json({ message: "Картата е запазена успешно!" });
-    } catch (err) { handleError(res, err, "Add card error"); }
+        res.json({ message: "Картата е добавена успешно!" });
+    } catch (err) {
+        handleError(res, err, "Add card error");
+    }
 });
 
 app.delete('/payments/:id', async (req, res) => {
     try {
         await pool.query('DELETE FROM payment_methods WHERE id = $1', [req.params.id]);
-        res.json({ message: "Картата е премахната!" });
-    } catch (err) { handleError(res, err, "Delete card error"); }
+        res.json({ message: "Картата е изтрита!" });
+    } catch (err) {
+        handleError(res, err, "Delete card error");
+    }
 });
 
 // ---------------------------------------------------------
-// ❤️ WISHLIST (СЪРЦА)
+// WISHLIST
 // ---------------------------------------------------------
 
 app.post('/wishlist', async (req, res) => {
@@ -488,7 +557,9 @@ app.post('/wishlist', async (req, res) => {
             [user_email, product_id]
         );
         res.json({ message: "Добавено в любими!" });
-    } catch (err) { handleError(res, err, "Add to wishlist error"); }
+    } catch (err) {
+        handleError(res, err, "Add to wishlist error");
+    }
 });
 
 app.delete('/wishlist/:email/:productId', async (req, res) => {
@@ -498,7 +569,9 @@ app.delete('/wishlist/:email/:productId', async (req, res) => {
             [req.params.email, req.params.productId]
         );
         res.json({ message: "Премахнато от любими" });
-    } catch (err) { handleError(res, err, "Delete from wishlist error"); }
+    } catch (err) {
+        handleError(res, err, "Delete from wishlist error");
+    }
 });
 
 app.get('/wishlist/:email', async (req, res) => {
@@ -510,35 +583,39 @@ app.get('/wishlist/:email', async (req, res) => {
             [req.params.email]
         );
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Get wishlist items error"); }
+    } catch (err) {
+        handleError(res, err, "Get wishlist items error");
+    }
 });
 
 app.get('/wishlist/count/:email', async (req, res) => {
     try {
         const result = await pool.query('SELECT COUNT(*) FROM wishlist WHERE LOWER(user_email) = LOWER($1)', [req.params.email]);
         res.json({ count: Number(result.rows[0].count) || 0 });
-    } catch (err) { res.json({ count: 0 }); }
+    } catch (err) {
+        res.json({ count: 0 });
+    }
 });
 
 // ---------------------------------------------------------
-// 📦 ПОРЪЧКИ
+// ORDERS & RENTALS
 // ---------------------------------------------------------
 
 app.get('/orders/count/:email', async (req, res) => {
     try {
         const result = await pool.query('SELECT COUNT(*) FROM orders WHERE LOWER(user_email) = LOWER($1)', [req.params.email]);
         res.json({ count: Number(result.rows[0].count) || 0 });
-    } catch (err) { res.json({ count: 0 }); }
+    } catch (err) {
+        res.json({ count: 0 });
+    }
 });
 
 app.post('/orders', async (req, res) => {
     const { user_email, total_price, items_count, details, shipping_method, shipping_price, delivery_details } = req.body;
 
     try {
-        // 1. Започваме транзакция
         await pool.query('BEGIN');
 
-        // 2. Създаваме основната поръчка
         const orderResult = await pool.query(
             'INSERT INTO orders (user_email, total_price, items_count, shipping_method, shipping_price, delivery_details) VALUES (LOWER($1), $2, $3, $4, $5, $6) RETURNING id',
             [user_email, total_price, items_count, shipping_method, shipping_price, delivery_details]
@@ -546,24 +623,19 @@ app.post('/orders', async (req, res) => {
 
         const orderId = orderResult.rows[0].id;
 
-        // 3. Обработваме всеки филм от количката
-        // 3. Обработваме всеки артикул от количката
         if (details && Array.isArray(details)) {
             for (const item of details) {
-
                 const isHardware = item.category === 'hardware';
                 const isMerch = item.category === 'merch';
                 const isMovie = !isHardware && !isMerch;
 
-                // 🔥 НАМАЛЯВАМЕ СКЛАДА СПОРЕД ТИПА ПРОДУКТ
                 if (isMovie) {
-                    // Проверка дали филмът съществува
                     const productRes = await pool.query(
                         'SELECT title, price_buy, price_rent FROM products WHERE id = $1',
                         [item.id]
                     );
                     if (productRes.rows.length === 0) {
-                        throw new Error(`Продуктът с ID ${item.id} не съществува.`);
+                        throw new Error(`Продукт с ID ${item.id} не е намерен.`);
                     }
 
                     if (item.format === 'VHS') {
@@ -577,13 +649,11 @@ app.post('/orders', async (req, res) => {
                             [item.id]
                         );
                     }
-
                 } else if (isHardware) {
                     await pool.query(
                         'UPDATE hardware SET stock = stock - 1 WHERE id = $1',
                         [item.id]
                     );
-
                 } else if (isMerch) {
                     await pool.query(
                         'UPDATE merch SET stock = stock - 1 WHERE id = $1',
@@ -591,17 +661,13 @@ app.post('/orders', async (req, res) => {
                     );
                 }
 
-                // 4. ЛОГИКА ЗА БИБЛИОТЕКАТА И НАЕМИТЕ
                 const isRent = item.orderType === 'rent';
-
-                // Изчисляваме депозит (Разликата, която ще върнем при връщане на филма)
                 const deposit = isRent ? (parseFloat(item.price_buy || "0") - parseFloat(item.price_rent || "0")) : 0;
 
-                // Изчисляваме краен срок за връщане (само ако е под наем)
                 let dueDate = null;
                 if (isRent) {
                     dueDate = new Date();
-                    dueDate.setDate(dueDate.getDate() + 14); // Срокът е 14 дни
+                    dueDate.setDate(dueDate.getDate() + 14);
                 }
 
                 await pool.query(
@@ -615,21 +681,18 @@ app.post('/orders', async (req, res) => {
                         deposit,
                         isRent ? 'active' : 'completed',
                         dueDate,
-                        item.format || 'DVD' // Пазим формата, за да знаем какво се връща
+                        item.format || 'DVD'
                     ]
                 );
             }
         }
 
-        // 5. Ако всичко е минало успешно, запазваме промените
         await pool.query('COMMIT');
-        res.json({ message: "Успешна поръчка!", orderId: orderId });
-
+        res.json({ message: "Поръчката е успешна!", orderId: orderId });
     } catch (err) {
-        // 6. Ако някъде възникне грешка, връщаме всичко назад (ROLLBACK)
         await pool.query('ROLLBACK');
         console.error("Грешка при поръчка:", err);
-        res.status(400).json({ error: err instanceof Error ? err.message : "Грешка при обработка на поръчката" });
+        res.status(400).json({ error: err instanceof Error ? err.message : "Грешка при обработка на поръчка" });
     }
 });
 
@@ -640,17 +703,22 @@ app.get('/orders/list/:email', async (req, res) => {
             [req.params.email]
         );
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Fetch orders list error"); }
+    } catch (err) {
+        handleError(res, err, "Fetch orders list error");
+    }
 });
 
-// Този маршрут може би вече не ти трябва, тъй като добавихме новия за админа, но го оставям за всеки случай
 app.patch('/rentals/process-return/:rentalId', async (req, res) => {
     try {
         const { rentalId } = req.params;
         const rentalInfo = await pool.query('SELECT deposit_amount, status FROM user_library WHERE id = $1', [rentalId]);
 
-        if (rentalInfo.rows.length === 0) return res.status(404).json({ error: "Наемът не е намерен" });
-        if (rentalInfo.rows[0].status === 'returned') return res.status(400).json({ error: "Дискът вече е върнат" });
+        if (rentalInfo.rows.length === 0) {
+            return res.status(404).json({ error: "Наемът не е намерен" });
+        }
+        if (rentalInfo.rows[0].status === 'returned') {
+            return res.status(400).json({ error: "Наемът вече е върнат" });
+        }
 
         const deposit = rentalInfo.rows[0].deposit_amount;
 
@@ -660,15 +728,17 @@ app.patch('/rentals/process-return/:rentalId', async (req, res) => {
         );
 
         res.json({
-            message: "Дискът е върнат успешно!",
+            message: "Наемът е маркиран като върнат!",
             refunded_amount: deposit,
             status: "returned"
         });
-    } catch (err) { handleError(res, err, "Return process error"); }
+    } catch (err) {
+        handleError(res, err, "Return process error");
+    }
 });
 
 // ---------------------------------------------------------
-// ⭐ ОТЗИВИ И ОЦЕНКИ
+// REVIEWS
 // ---------------------------------------------------------
 
 app.post('/reviews', async (req, res) => {
@@ -681,8 +751,10 @@ app.post('/reviews', async (req, res) => {
              DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment`,
             [product_id, user_email, user_name, rating, comment]
         );
-        res.json({ message: "Отзивът е записан успешно!" });
-    } catch (err) { handleError(res, err, "Review POST error"); }
+        res.json({ message: "Отзивът е запазен!" });
+    } catch (err) {
+        handleError(res, err, "Review POST error");
+    }
 });
 
 app.get('/reviews/:productId', async (req, res) => {
@@ -692,98 +764,41 @@ app.get('/reviews/:productId', async (req, res) => {
             [req.params.productId]
         );
         res.json(result.rows);
-    } catch (err) { res.json([]); }
+    } catch (err) {
+        res.json([]);
+    }
 });
 
 // ---------------------------------------------------------
-// 📩 МАРШРУТ ЗА КОНТАКТНАТА ФОРМА (ЗАЩИТЕН)
+// CONTACT FORM
 // ---------------------------------------------------------
+
 app.post('/contact', async (req: Request, res: Response): Promise<any> => {
     const { name, email, message } = req.body;
 
     if (!name || !email || !message) {
-        return res.status(400).json({ error: "Всички полета са задължителни!" });
+        return res.status(400).json({ error: "Моля попълнете всички полета!" });
     }
 
     const mailOptions = {
-        from: process.env.EMAIL_USER, // 🔥 Взима от .env
-        to: process.env.EMAIL_RECEIVER, // 🔥 Взима от .env
-        subject: `📩 Ново съобщение от: ${name}`,
-        text: `Име: ${name}\nЕмейл: ${email}\n\nСъобщение:\n${message}`,
+        from: process.env.EMAIL_USER,
+        to: process.env.EMAIL_RECEIVER,
+        subject: `Ново съобщение от сайта: ${name}`,
+        text: `Име: ${name}\nИмейл: ${email}\n\nСъобщение:\n${message}`,
         replyTo: email
     };
 
     try {
         await transporter.sendMail(mailOptions);
-        res.json({ success: true, message: "Имейлът е изпратен успешно!" });
+        res.json({ success: true, message: "Съобщението е изпратено успешно!" });
     } catch (err) {
         handleError(res, err, "Email sending error");
     }
 });
 
-// --- МАРШРУТИ ЗА ТЕХНИКА И МЪРЧ (POSTGRESQL) ---
-
-app.get('/hardware', async (req, res) => {
-    const category = req.query.category as string | undefined;
-    try {
-        let result;
-        if (category) {
-            result = await pool.query(
-                "SELECT * FROM hardware WHERE category = $1 ORDER BY created_at DESC",
-                [category]
-            );
-        } else {
-            result = await pool.query("SELECT * FROM hardware ORDER BY created_at DESC");
-        }
-        res.json(result.rows);
-    } catch (err) {
-        handleError(res, err, "Hardware list error");
-    }
-});
-
-app.get('/hardware/:id', async (req, res) => {
-    try {
-        const { id } = req.params;
-        const result = await pool.query("SELECT * FROM hardware WHERE id = $1", [id]);
-        if (result.rows.length === 0) {
-            return res.status(404).json({ message: "Не е намерен артикул" });
-        }
-        res.json(result.rows[0]);
-    } catch (err) {
-        handleError(res, err, "Hardware single item error");
-    }
-});
-
-app.post('/hardware', upload.single('image'), async (req, res) => {
-    const { title, description, price, category } = req.body;
-    const image_url = req.file ? req.file.filename : null;
-    try {
-        const sql = "INSERT INTO hardware (title, description, price, category, image_url) VALUES ($1, $2, $3, $4, $5) RETURNING id";
-        const result = await pool.query(sql, [title, description, price, category, image_url]);
-        res.json({ message: "Успешно добавено!", id: result.rows[0].id });
-    } catch (err) { handleError(res, err, "Hardware POST error"); }
-});
-
-app.get('/hardware-reviews/:id', async (req, res) => {
-    try {
-        const result = await pool.query(
-            "SELECT * FROM hardware_reviews WHERE hardware_id = $1 ORDER BY created_at DESC",
-            [req.params.id]
-        );
-        res.json(result.rows);
-    } catch (err) { handleError(res, err, "Hardware reviews fetch error"); }
-});
-
-app.post('/hardware-reviews', async (req, res) => {
-    const { hardware_id, user_name, rating, comment } = req.body;
-    try {
-        const sql = "INSERT INTO hardware_reviews (hardware_id, user_name, rating, comment) VALUES ($1, $2, $3, $4)";
-        await pool.query(sql, [hardware_id, user_name, rating, comment]);
-        res.json({ message: "Отзивът е добавен!" });
-    } catch (err) { handleError(res, err, "Hardware review post error"); }
-});
-
-// --- МАРШРУТИ ЗА МЪРЧ (MERCH) ---
+// ---------------------------------------------------------
+// MERCH
+// ---------------------------------------------------------
 
 app.get('/merch', async (req, res) => {
     try {
@@ -811,7 +826,13 @@ app.get('/merch/:id', async (req, res) => {
 app.post('/merch', upload.single('image'), async (req, res) => {
     try {
         const { title, description, price, category } = req.body;
-        const imageUrl = req.file ? req.file.filename : null;
+        let imageUrl: string | null = null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/merch');
+            imageUrl = uploaded.secure_url;
+        }
+
         const result = await pool.query(
             "INSERT INTO merch (title, description, price, image_url, category) VALUES ($1, $2, $3, $4, $5) RETURNING *",
             [title, description, price, imageUrl, category]
@@ -827,17 +848,24 @@ app.put('/merch/:id', upload.single('image'), async (req, res) => {
     try {
         const { id } = req.params;
         const { title, description, price, category } = req.body;
-        let imageUrl = req.body.image_url;
-        if (req.file) imageUrl = req.file.filename;
+        let imageUrl: string | null = req.body.image_url || null;
+
+        if (req.file) {
+            const uploaded = await uploadToCloudinary(req.file.buffer, 'dvd-project/merch');
+            imageUrl = uploaded.secure_url;
+        }
+
         const result = await pool.query(
             "UPDATE merch SET title = $1, description = $2, price = $3, image_url = $4, category = $5 WHERE id = $6 RETURNING *",
             [title, description, price, imageUrl, category, id]
         );
-        if (result.rows.length === 0) return res.status(404).json({ error: "Не е намерен" });
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: "Артикулът не е намерен" });
+        }
         res.json(result.rows[0]);
     } catch (err) {
         console.error(err);
-        res.status(500).json({ error: "Грешка при обновяване" });
+        res.status(500).json({ error: "Грешка при редакция на мърч" });
     }
 });
 
@@ -845,13 +873,13 @@ app.delete('/merch/:id', async (req, res) => {
     try {
         const { id } = req.params;
         await pool.query("DELETE FROM merch WHERE id = $1", [id]);
-        res.json({ message: "Успешно изтрит" });
+        res.json({ message: "Артикулът е изтрит" });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Грешка при изтриване" });
     }
 });
-// 🔥 МАРШРУТ ЗА СКЛАД НА МЪРЧ (MERCH)
+
 app.patch('/merch/:id/stock', async (req, res) => {
     const { id } = req.params;
     const { newStock } = req.body;
@@ -866,24 +894,23 @@ app.patch('/merch/:id/stock', async (req, res) => {
             return res.status(404).json({ error: "Артикулът не е намерен" });
         }
 
-        res.json({ message: "Успешно обновен мърч", stock: result.rows[0].stock });
+        res.json({ message: "Наличността е обновена", stock: result.rows[0].stock });
     } catch (err) {
-        console.error("Грешка при промяна на склад мърч:", err);
-        res.status(500).json({ error: "Грешка в базата данни" });
+        console.error("Грешка при обновяване на наличност мърч:", err);
+        res.status(500).json({ error: "Грешка при обновяване" });
     }
 });
 
-// --------------------------------------------------------
-// 🗓️ БИБЛИОТЕКА
+// ---------------------------------------------------------
+// USER LIBRARY
 // ---------------------------------------------------------
 
 app.get('/library', (req, res) => {
-    return res.status(400).json({ error: "Липсва имейл на потребителя в заявката!" });
+    return res.status(400).json({ error: "Моля посочете имейл адрес!" });
 });
 
 app.get('/library/:email', async (req, res) => {
     try {
-        // 🔥 ПРОМЯНА: ДОБАВИХМЕ return_reason В SELECT ЗАЯВКАТА ТУК
         const result = await pool.query(
             `SELECT p.*, ul.id as rental_id, ul.purchase_type, ul.purchased_at, ul.status, ul.deposit_amount, ul.return_reason 
              FROM products p JOIN user_library ul ON p.id = ul.product_id 
@@ -891,9 +918,11 @@ app.get('/library/:email', async (req, res) => {
             [req.params.email]
         );
         res.json(result.rows);
-    } catch (err) { handleError(res, err, "Library error"); }
+    } catch (err) {
+        handleError(res, err, "Library error");
+    }
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Сървърът работи на порт ${PORT}`);
+    console.log(`Сървърът работи на порт ${PORT}`);
 });
