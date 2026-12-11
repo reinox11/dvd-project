@@ -1,0 +1,30 @@
+[
+  {
+    "id": 7,
+    "name": "Admin Boss",
+    "email": "admin@dvdshop.com",
+    "password": "$2a$06$BavXM1EugFZUc349sRfaG.UnXdoTXhL8j.d4WIjA6otwcgCzN4M1.",
+    "role": "admin"
+  },
+  {
+    "id": 22,
+    "name": "Teodor Stoyanov",
+    "email": "teodorstoyanov26@itpg-varna.bg",
+    "password": "$2b$10$aZYUYAfNhH3WFWXKVNuTMuUgJn6fkBAEYnO5ua.yOYpgCAnxCnwEK",
+    "role": "user"
+  },
+  {
+    "id": 23,
+    "name": "Ivan",
+    "email": "ivan@gmail.com",
+    "password": "$2b$10$tbe70A3DuVxhN8DIvBeK9uBp/Toqe2jHk8zmsIlzPxapDEy7UX8ZG",
+    "role": "user"
+  },
+  {
+    "id": 24,
+    "name": "Georgi",
+    "email": "georgi@gmail.com",
+    "password": "$2b$10$xM.I7lRmL9AIzx0gQOFvquMLs.ogop6g7u3E5WRo0./lTFCWota7W",
+    "role": "user"
+  }
+]

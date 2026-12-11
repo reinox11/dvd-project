@@ -1,0 +1,155 @@
+[
+  {
+    "id": 14,
+    "user_email": "didko@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "diiyan peichev",
+    "last_four": "8745",
+    "expiry_date": "1905",
+    "created_at": "2026-02-25T09:15:22.216Z"
+  },
+  {
+    "id": 15,
+    "user_email": "didko@gmail.com",
+    "card_brand": "Visa",
+    "card_holder": "daniele sirakov",
+    "last_four": "9034",
+    "expiry_date": "4343",
+    "created_at": "2026-02-25T14:43:41.052Z"
+  },
+  {
+    "id": 16,
+    "user_email": "bagna@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "bagna",
+    "last_four": "5846",
+    "expiry_date": "2026",
+    "created_at": "2026-02-27T13:30:56.109Z"
+  },
+  {
+    "id": 17,
+    "user_email": "bagna@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "bagna",
+    "last_four": "2423",
+    "expiry_date": "7326",
+    "created_at": "2026-02-27T13:34:04.478Z"
+  },
+  {
+    "id": 21,
+    "user_email": "stoanovteodor@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "daniele sirakov",
+    "last_four": "4895",
+    "expiry_date": "1709",
+    "created_at": "2026-03-04T19:17:58.899Z"
+  },
+  {
+    "id": 22,
+    "user_email": "simeon@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "daniele sirakov",
+    "last_four": "4895",
+    "expiry_date": "1709",
+    "created_at": "2026-03-05T17:39:05.563Z"
+  },
+  {
+    "id": 23,
+    "user_email": "todor@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "todor shterev",
+    "last_four": "5906",
+    "expiry_date": "4535",
+    "created_at": "2026-03-05T18:14:53.220Z"
+  },
+  {
+    "id": 25,
+    "user_email": "ivan@gmail.com",
+    "card_brand": "Visa",
+    "card_holder": "ivan ivanov",
+    "last_four": "9534",
+    "expiry_date": "6777",
+    "created_at": "2026-03-06T09:23:20.796Z"
+  },
+  {
+    "id": 26,
+    "user_email": "blagoi@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "dad dad",
+    "last_four": "1234",
+    "expiry_date": "2455",
+    "created_at": "2026-03-09T10:50:14.061Z"
+  },
+  {
+    "id": 28,
+    "user_email": "gogo@gmail.com",
+    "card_brand": "Visa",
+    "card_holder": "grigor nachev",
+    "last_four": "4356",
+    "expiry_date": "4535",
+    "created_at": "2026-03-23T18:19:09.867Z"
+  },
+  {
+    "id": 29,
+    "user_email": "ignev.ivan@gmail.com",
+    "card_brand": "Visa",
+    "card_holder": "Ivan ignev",
+    "last_four": "4242",
+    "expiry_date": "1229",
+    "created_at": "2026-03-24T10:37:49.268Z"
+  },
+  {
+    "id": 30,
+    "user_email": "ignev@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "ivan ignev",
+    "last_four": "8937",
+    "expiry_date": "5453",
+    "created_at": "2026-03-29T11:35:10.254Z"
+  },
+  {
+    "id": 31,
+    "user_email": "ignev@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "ivan ignev",
+    "last_four": "8937",
+    "expiry_date": "5453",
+    "created_at": "2026-03-29T11:36:03.831Z"
+  },
+  {
+    "id": 32,
+    "user_email": "maxim69@gmail.com",
+    "card_brand": "Visa",
+    "card_holder": "maxim todorov ",
+    "last_four": "4353",
+    "expiry_date": "4553",
+    "created_at": "2026-03-30T09:04:59.373Z"
+  },
+  {
+    "id": 33,
+    "user_email": "ivanov@gmail.com",
+    "card_brand": "Mastercard",
+    "card_holder": "gfergfe",
+    "last_four": "8957",
+    "expiry_date": "5435",
+    "created_at": "2026-04-01T09:47:46.798Z"
+  },
+  {
+    "id": 34,
+    "user_email": "teodorstoyanov26@itpg-varna.bg",
+    "card_brand": "Visa",
+    "card_holder": "teodor stoyanov",
+    "last_four": "4785",
+    "expiry_date": "4358",
+    "created_at": "2026-04-02T09:53:52.076Z"
+  },
+  {
+    "id": 35,
+    "user_email": "admin@dvdshop.com",
+    "card_brand": "Visa",
+    "card_holder": "admin boss",
+    "last_four": "7843",
+    "expiry_date": "4353",
+    "created_at": "2026-04-02T11:15:03.558Z"
+  }
+]

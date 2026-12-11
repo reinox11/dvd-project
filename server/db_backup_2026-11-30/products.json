@@ -1,0 +1,1173 @@
+[
+  {
+    "id": 1,
+    "title": "Matrix",
+    "description": "Компютърен хакер научава от мистериозни бунтовници за истинската природа на неговата реалност.",
+    "price_buy": "25.00",
+    "price_rent": "0.00",
+    "stock_quantity": 10,
+    "image_url": "1780490403900-445780118-IMG_6479.HEIC",
+    "trailer_url": "",
+    "category": [
+      "Sci-Fi"
+    ],
+    "download_url": "/downloads/matrix-full.mp4",
+    "is_new": false,
+    "stock_dvd": 9,
+    "stock_vhs": 0
+  },
+  {
+    "id": 9,
+    "title": "Mr Robot",
+    "description": null,
+    "price_buy": "29.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "new"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 27,
+    "title": "Caribbean pirates",
+    "description": "Капитан Джак Спароу отново попада в особено опасна за здравето му ситуация: той дължи душата си на ужасяващия Дейви Джоунс, освен ако не успее да намери легендарния „Сандък на мъртвеца”.",
+    "price_buy": "22.00",
+    "price_rent": "7.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=naQr0uTrH_s",
+    "category": [
+      "Comedy",
+      "DRAMA",
+      "ROMANCE",
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": true,
+    "stock_dvd": 9,
+    "stock_vhs": 4
+  },
+  {
+    "id": 10,
+    "title": "Breaking Bad",
+    "description": null,
+    "price_buy": "34.99",
+    "price_rent": "7.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "new"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 9,
+    "stock_vhs": 5
+  },
+  {
+    "id": 69,
+    "title": "Dune",
+    "description": "Млад благородник се озовава в центъра на междузвездна война за контрол над най-ценния ресурс във вселената.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=n9xhJrPXop4",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 70,
+    "title": "Ready Player One",
+    "description": "В бъдеще хората бягат от реалността във виртуален свят, където започва огромно състезание за скрито богатство.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=cSp1dM2Vj48",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 22,
+    "title": "The Conjuring",
+    "description": "Based on a true story.",
+    "price_buy": "14.99",
+    "price_rent": "3.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "horror"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 23,
+    "title": "Hereditary",
+    "description": "Family secrets revealed.",
+    "price_buy": "17.00",
+    "price_rent": "4.50",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "horror"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 31,
+    "title": "Toy Story ",
+    "description": "Замисляли ли сте се какво правят играчките ви, когато не сте в стаята? Те оживяват! Уди, каубоят с издърпващ се шнур, е любимецът на малкия Анди и безспорният лидер на играчките в стаята. Но всичко се променя, когато за рождения ден на Анди пристига Бъз Лайтиър – свръхмодерен космически рейнджър, който дори не подозира, че е играчка.\r\n\r\nЗапочва шеметно съперничество, което изхвърля двамата герои в опасния външен свят. За да се върнат у дома, преди семейството на Анди да се премести, Уди и Бъз трябва да забравят различията си и да работят в екип. Това е началото на едно невероятно приятелство, което ще продължи „до безкрая и отвъд“!",
+    "price_buy": "16.99",
+    "price_rent": "5.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=xNWSGRD5CzU",
+    "category": [
+      "ANIMATION",
+      "DRAMA",
+      "ROMANCE"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 71,
+    "title": "Oblivion",
+    "description": "След война с извънземни, техник на Земята открива тайна, която променя всичко, което знае за миналото.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=XmIIgE7eSak",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 33,
+    "title": "Finding Nemo",
+    "description": "Когато малкият Немо е уловен от водолаз и отведен в аквариум в Сидни, неговият плах баща Марлин тръгва на опасно приключение през целия океан. С помощта на незабравимата Дори, той се изправя пред акули, медузи и китове, за да намери сина си.",
+    "price_buy": "0.00",
+    "price_rent": "0.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=9oQ628Seb9w",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 34,
+    "title": "The Lion King",
+    "description": "Вечната класика на Disney. Младият принц Симба трябва да намери своя път обратно към дома и да заеме полагащото му се място като Крал на Лъвските земи след трагичната загуба на баща си. Филм за кръговрата на живота, изпълнен с велика музика.",
+    "price_buy": "16.99",
+    "price_rent": "7.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=25QyCxVkXwQ&list=RD25QyCxVkXwQ&start_radio=1",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 24,
+    "title": "Smile",
+    "description": "Once you see it, it's too late.",
+    "price_buy": "19.00",
+    "price_rent": "5.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "horror"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 38,
+    "title": "Ice Age",
+    "description": "Преди 20 000 години, в зората на ледниковата епоха, един намусен мамут, устато ленивец и саблезъб тигър се обединяват в необичаен екип. Тяхната мисия е да върнат изгубено човешко бебе на неговото племе, докато се справят с капризите на природата.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=i4noiCRJRoE",
+    "category": [
+      ""
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 8,
+    "title": "Scarface",
+    "description": "",
+    "price_buy": "19.99",
+    "price_rent": "4.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://youtu.be/lZMIrD36MG8?is=QqHVb3sd-H2TS144",
+    "category": [
+      "new",
+      "DRAMA",
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 9,
+    "stock_vhs": 5
+  },
+  {
+    "id": 35,
+    "title": "Spider-Man: Into the Spider-Verse",
+    "description": "Майлс Моралес се превръща в новия Спайдър-мен, но скоро открива, че не е единствен. В тази визуално зашеметяваща история се пресичат паралелни вселени, събирайки различни версии на героя, за да спасят реалността от пълно унищожение.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=g4Hbz2jLxvQ",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 29,
+    "title": "Lightning McQueen",
+    "description": "Светкавицата Маккуин не е просто състезателна кола – той е феномен! Номер 95 е млад, дързък и невероятно бърз новобранец, чиято единствена цел е спечелването на престижната купа „Пистън“. С червения си аеродинамичен силует и пламъци по вратите, той е символ на скоростта и амбицията.",
+    "price_buy": "15.00",
+    "price_rent": "5.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=kehFrPgq_BQ&t=4s",
+    "category": [
+      "DRAMA",
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 72,
+    "title": "Avatar",
+    "description": "Бивш морски пехотинец е изпратен на планетата Пандора, където чрез специално създадено тяло се внедрява сред местното извънземно население. Постепенно той започва да се съмнява в мисията си и трябва да избере страна.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=d9MyW72ELq0",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 37,
+    "title": "Madagascar",
+    "description": "Четири разглезени животни от зоопарка в Сентръл Парк се озовават на екзотичния остров Мадагаскар. Свикнали на готова храна и лукс, лъвът Алекс и приятелите му трябва да се научат да оцеляват в истинската дива природа сред банда луди лемури.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=ApuFuuCJc3s",
+    "category": [
+      "",
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 26,
+    "title": "It (2017)",
+    "description": "Pennywise awaits you.",
+    "price_buy": "16.00",
+    "price_rent": "4.20",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": null,
+    "category": [
+      "horror"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 4
+  },
+  {
+    "id": 7,
+    "title": "Mobland",
+    "description": "Властта е залогът в битката на живот и смърт между семейство Хариган и семейство Стивънсън... В борбата на кралство срещу кралство ще се прекрачат граници. Режисьори: Guy Ritchie, Anthony Byrne. С участието на: Tom Hardy, Helen Mirren.",
+    "price_buy": "24.99",
+    "price_rent": "0.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "",
+    "category": [
+      "Action",
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 0
+  },
+  {
+    "id": 32,
+    "title": "Shrek",
+    "description": "Имало едно време в едно далечно блато... един раздразнителен огър на име Шрек. Неговото ценно спокойствие е грубо нарушено, когато тълпа приказни герои (Пинокио, Вълкът, Трите прасенца и др.) са изгонени от домовете си от злия Лорд Фаркуад и се заселват в неговия имот.\r\n\r\nЗа да си върне блатото, Шрек сключва сделка с Фаркуад: трябва да спаси красивата принцеса Фиона от кула, пазена от огнедишащ дракон. В това приключение той е придружен от най-досадния, но лоялен спътник в историята на киното – Магарето. Но Шрек скоро открива, че принцесата крие своя собствена тайна, а той самият има повече „слоеве“, отколкото някой е предполагал.",
+    "price_buy": "15.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=CwXOrWvPBPk",
+    "category": [
+      "ANIMATION",
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 59,
+    "title": "Annabelle",
+    "description": "Историята разказва за прокълната кукла, която става център на свръхестествени и опасни събития.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=paFgQNPGlsg",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 60,
+    "title": "The Descent",
+    "description": "Група приятелки се отправят на пещерно приключение, но се оказват в капан под земята, където ги преследват ужасяващи създания.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=CSYg7Z1KS_I",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 61,
+    "title": "Midsommar",
+    "description": "Млада жена пътува с приятеля си до шведски фестивал, който се провежда веднъж на 90 години, но празненството постепенно се превръща в кошмар.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=1Vnghdsjmd0",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 64,
+    "title": "Arrival",
+    "description": "Лингвистка се опитва да комуникира с извънземни, които са пристигнали на Земята с мистериозна мисия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=tFMo3UJ4B4g",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 36,
+    "title": "The Incredibles",
+    "description": "Семейство от супергерои се опитва да води обикновен живот в предградията, докато на бащата, Боб Пар (Г-н Феноменален), не му се предоставя шанс да се върне в играта. Скоро цялото семейство трябва да обедини силите си, за да спре опасен нов злодей.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=-UaGUdNJdRQ",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 45,
+    "title": "THE GODFATHER",
+    "description": "Епичната сага на Франсис Форд Копола за италианско-американската мафиотска фамилия Корлеоне. Когато главата на семейството, Дон Вито, е ранен, неговият най-малък син Майкъл – герой от войната, който никога не е искал да се занимава с престъпност – е принуден да навлезе в тъмния свят на властта и предателството.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=UaVTIH8mujA",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 39,
+    "title": "Despicable Me",
+    "description": "Суперзлодеят Гру планира най-големия обир в историята – да открадне Луната. Плановете му обаче се объркват, когато в живота му се появяват три малки сирачета, които виждат в него нещо, което никой друг не е виждал: потенциален баща. И разбира се... Миньоните!",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=zzCZ1W_CUoI",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 63,
+    "title": "Blade Runner 2049",
+    "description": "Полицай открива тайна, която може да разруши обществото между хора и изкуствено създадени същества, наречени репликанти.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=gCcx85zbxz4",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 65,
+    "title": "Gravity",
+    "description": "Двама астронавти се оказват изгубени в космоса след разрушителна катастрофа на космическата им станция.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=OiTiKOy59o4",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 67,
+    "title": "Edge of Tomorrow",
+    "description": "Войник се оказва хванат във времева примка, докато се бори срещу извънземна инвазия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=vw61gCe2oqI",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 68,
+    "title": "The Martian",
+    "description": "Астронавт остава сам на Марс и трябва да използва знанията си, за да оцелее, докато чака спасителна мисия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=ej3ioOneTy8",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 79,
+    "title": "Step Brothers",
+    "description": "Двама мъже на средна възраст стават доведени братя и се сблъскват с детинско съревнование и странни съперничества.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=CewglxElBK0",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 80,
+    "title": "Bridesmaids",
+    "description": "Група жени подготвят сватба, но хаосът, ревността и комичните ситуации правят подготовката всичко друго, но не спокойна.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=FNppLrmdyug",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 84,
+    "title": "Hot Fuzz",
+    "description": "Полицай от големия град е преместен в тихо село, където под повърхността се крият абсурдни престъпления и странни жители.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=ayTnvVpj9t4",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 73,
+    "title": "Minority Report",
+    "description": "В бъдещето полицията използва специална технология, която предвижда престъпления преди да се случат. Детектив започва да бяга от системата, когато самият той е обвинен в бъдещо убийство.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=lG7DGMgfOb8",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 74,
+    "title": "Mission: Impossible – Fallout",
+    "description": "Агент Итън Хънт и неговият екип трябва да спрат глобална ядрена заплаха след провалена мисия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=wb49-oV0F78",
+    "category": [
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 75,
+    "title": "Die Hard",
+    "description": "Полицай от Ню Йорк се оказва в небостъргач, превзет от терористи, и трябва сам да ги спре, за да спаси заложниците.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=jaJuwKCmJbY",
+    "category": [
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 76,
+    "title": "Fast & Furious 7",
+    "description": "Доминик Торето и неговият екип се изправят срещу опасен наемен убиец, който търси отмъщение за брат си.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=Skpu5HaVkOc",
+    "category": [
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 25,
+    "title": "A Quiet Place",
+    "description": "Ако те чуят, те те ловуват. В един опустошен свят, превзет от смъртоносни същества, които се ориентират единствено по слуха си, семейство Абът (Емили Блънт и Джон Кразински) води живот в пълно мълчание. Те са превърнали оцеляването в изкуство – ходят боси по пясъчни пътеки, общуват с жестомимичен език и избягват всеки случаен шум.",
+    "price_buy": "15.50",
+    "price_rent": "3.50",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=WR7cc5t7tv8",
+    "category": [
+      "horror",
+      "HORROR",
+      "ACTION",
+      "MYSTERY"
+    ],
+    "download_url": null,
+    "is_new": true,
+    "stock_dvd": 9,
+    "stock_vhs": 9
+  },
+  {
+    "id": 46,
+    "title": "Forrest Gump",
+    "description": "Светът никога няма да бъде същият, видян през очите на Форест Гъмп. Макар и с нисък коефициент на интелигентност, неговият чист дух и доброта го отвеждат до най-важните исторически събития на 20-ти век – от Виетнамската война до Белия дом, докато той търси единственото нещо, което има значение: любовта на своята Джени.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=bLvqoHBptjg",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 52,
+    "title": "The Nun",
+    "description": "Историята проследява младa монахиня и свещеник, които разследват мистериозно самоубийство в манастир в Румъния. Скоро те се изправят срещу демонично същество, което приема формата на зловеща монахиня.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=pzD9zGcUNrw",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 77,
+    "title": "The Hangover",
+    "description": "Група приятели се събуждат след бурно моминско парти в Лас Вегас и не си спомнят нищо, докато опитват да намерят изчезналия си приятел.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=tlize92ffnY",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 78,
+    "title": "Jonny english",
+    "description": "Джони - скромен и обикновен бюрократ, е извикан да служи на кралицата и страната след като всички други агенти са били убити, като му е поверена сигурността на съкровищата на британската корона. Той се натъква на диаболичния план на френския милиардер Паскал Соваж, който възнамерява да открадне короната, да принуди кралицата да абдикира и да се самопровъзгласи за крал на Англия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=-Qv6p6pTz5I",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 44,
+    "title": "The Shawshank Redemption",
+    "description": "Банкерът Енди Дюфрейн е несправедливо осъден на доживотен затвор за убийството на съпругата си. В суровия затвор Шоушенк той открива, че надеждата е най-силното оръжие, а приятелството с дългогодишния затворник Ред (Морган Фрийман) му помага да запази духа си жив в продължение на десетилетия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=PLl99DlL6b4",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 50,
+    "title": "Joker",
+    "description": "Психологическа драма, която изследва произхода на най-известния злодей на Готъм Сити. Артър Флек е самотен и пренебрегнат от обществото човек, който просто иска да носи радост. Системният тормоз и безразличието обаче го тласкат към лудостта, превръщайки го в символ на хаоса.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=AIqG6Gnvm90&list=RDAIqG6Gnvm90&start_radio=1",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 30,
+    "title": "How to Train Your Dragon",
+    "description": "На скалистия остров Бърк, където викингите и драконите водят люти битки от поколения, един младеж се отличава от всички – Хълцук. Изобретателният, но не много силен физически и често пренебрегван син на вожда Стоик Грамадански, се противопоставя на вековната традиция, като се сприятелява с Беззъб – страховит дракон от неуловимата порода Нощен бяс. Tяхната връзка разкрива истинската природа на драконите, разклащайки самите основи на викингското общество. Заедно със свирепата и амбициозна Астрид и странния ковач на селото Храчко, приятелите се изправят срещу свят, разкъсван от страх и неразбиране. А когато древна угроза надвисва както над викингите, така и над драконите, връзката между Хълцук и Беззъб се превръща в ключа към изковаването на ново бъдеще. Заедно те трябва да изминат деликатния път към мира, издигайки се отвъд границите на своите светове и предефинирайки какво означава да бъдеш герой и лидер.",
+    "price_buy": "17.99",
+    "price_rent": "7.00",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=zSADyb0ZWQo",
+    "category": [
+      "ANIMATION",
+      "ACTION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 47,
+    "title": "Schindler's List 25th Anniversary",
+    "description": "Сърцераздирателна и истинска история за Оскар Шиндлер – немски бизнесмен и член на нацистката партия, който рискува всичко, за да спаси над 1100 евреи от лагерите на смъртта по време на Холокоста. Шедьовър на Стивън Спилбърг, който показва, че един човек наистина може да промени света.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=mxphAlJID9U",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 48,
+    "title": "The Pursuit of Happyness ",
+    "description": "Базиран на истинска история, филмът проследява Крис Гарднър (Уил Смит) – баща, който остава без дом и пари, но отказва да се предаде. Докато се бори за неплатен стаж в престижна фирма, той трябва да се грижи за малкия си син, доказвайки, че упоритостта и любовта са ключът към щастието.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=DMOBlEcRuw8",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 49,
+    "title": "Parasite",
+    "description": "Социална драма с елементи на трилър, която разтърси света. Бедно семейство се внедрява едно по едно в дома на богата фамилия, преструвайки се на квалифицирани служители. Но когато техните лъжи започват да се разплитат, ситуацията излиза извън контрол, разкривайки грозната истина за класовото разделение.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=5xH0HfJHsaY",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 40,
+    "title": "Kung Fu Panda",
+    "description": "По е тромава панда, която обожава кунг-фу, но работи в магазина за юфка на баща си. Изненадващо за всички, той е избран за „Драконовия воин“ и трябва да се научи на древното изкуство, за да спаси Долината на мира от злия Тай Лунг.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=_inKs4eeHiI",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 42,
+    "title": "Ratatouille",
+    "description": "Реми е плъх с невероятно обоняние и една „невъзможна“ мечта – да стане шеф-готвач в най-добрия ресторант в Париж. Съдбата го събира с Лингвини, срамежлив чистач в кухнята, който не може да готви. Двамата сключват необичаен съюз, който ще преобърне кулинарния свят и ще докаже, че всеки може да готви, независимо откъде идва.",
+    "price_buy": "16.99",
+    "price_rent": "16.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=NgsQ8mVkN8w",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 43,
+    "title": "Monsters, Inc",
+    "description": "В град Монстрополис енергията се добива от писъците на децата, а най-добрият „плашач“ е огромният и добродушен Съли. Всичко се обърква, когато малко момиченце на име Бу случайно попада в света на чудовищата. Съли и неговият най-добър приятел Майк Вазовски откриват, че децата не са опасни и че смехът всъщност е много по-мощен източник на енергия от страха.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=CGbgaHoapFM",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 51,
+    "title": "A Star is Born",
+    "description": "Опитната рок звезда Джаксън Мейн (Брадли Купър) открива и се влюбва в Али (Лейди Гага) – певица, която почти се е отказала от мечтите си. Докато тя се изстрелва към върха на славата, Джаксън води вътрешна битка със своите демони, поставяйки на изпитание тяхната силна, но трагична връзка.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=eWupm_cePX8&list=RDeWupm_cePX8&start_radio=1",
+    "category": [
+      "DRAMA"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 66,
+    "title": "Ex Machina",
+    "description": "Програмист участва в експеримент с изключително напреднал изкуствен интелект, който започва да показва човешки емоции.",
+    "price_buy": "16.99",
+    "price_rent": "6.96",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=gyKqHOgMi4g",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 53,
+    "title": "The Babadook",
+    "description": "Самотна майка и нейният син започват да изпитват странни и ужасяващи събития след като намират мистериозна детска книга за чудовище, наречено Бабадук.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=k5WQZzDRVtw",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 54,
+    "title": "The Ring",
+    "description": "Журналистка разследва мистериозна видеокасета, която убива всеки, който я гледа, след точно седем дни.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=CG7BAY6_hsw",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 55,
+    "title": "Insidious",
+    "description": "Семейство открива, че синът им е в кома, но душата му е попаднала в паралелно измерение, населено от зли духове.",
+    "price_buy": "16.99",
+    "price_rent": "6.97",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=zuZnRUcoWos",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 56,
+    "title": "Sinister",
+    "description": "Писател открива стари видеокасети, които разкриват серия от жестоки убийства, свързани със зловещо свръхестествено същество.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=_kbQAJR9YWQ",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 57,
+    "title": "The Witch",
+    "description": "Семейство от 17-ти век се премества в изолирана гора, където започват да се случват странни и ужасяващи събития, свързани с тъмна магия.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=iQXmlf3Sefg",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 81,
+    "title": "Anchorman: The Legend of Ron Burgundy",
+    "description": "Разказ за комичното ежедневие на известен телевизионен водещ през 70-те години и конкуренцията между колегите му.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=QvJ1K0_JzFI",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 82,
+    "title": "Dumb and Dumber",
+    "description": "Двама приятели с малко мозък тръгват на пътешествие, пълно с глупави решения и нелепи ситуации.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=l13yPhimE3o",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 83,
+    "title": "Tropic Thunder",
+    "description": "Група актьори се оказват в реална война по време на снимки на филм и комедията е в тяхното безумно оцеляване.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=9Pl4JNnqNaE",
+    "category": [
+      "COMEDY"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 85,
+    "title": "Terminator ",
+    "description": "Арнолд Шварценегер е невероятен в ролята на свирепа и безпощадна машина за убиване, застрашаваща бъдещето на човечеството. Режисьорът Джеймс Камерън ни поднася това “гениално замислено и дръзко приключение” (Boxoffice), което нажежава атмосферата и няма да ви остави да си поемете въздух. През 2029 г. гигантски суперкомпютри властват над планетата, твърдо решени да заличат човешкия вид. За да унищожат бъдещето на хората, променяйки миналото, те изпращат назад във времето един непобедим киборг – Терминатор. Неговата мисия е да убие Сара Конър – жената, чийто нероден син ще се превърне в единствената надежда за оцеляване на човечеството.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=OiTiKOy59o4&t=1s",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 41,
+    "title": "Coco",
+    "description": "Мигел е малко момче с голяма мечта – да стане велик музикант, въпреки мистериозната забрана на семейството си. В Деня на мъртвите той попада в магическата и цветна „Земя на мъртвите“, където тръгва на невероятно пътешествие, за да открие истинската история на своите предци и да разбере силата на семейните ценности.",
+    "price_buy": "16.99",
+    "price_rent": "6.98",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=xlnPHQ3TLX8",
+    "category": [
+      "ANIMATION"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 10,
+    "stock_vhs": 5
+  },
+  {
+    "id": 58,
+    "title": "Lights Out",
+    "description": "Жена открива, че мистериозно същество се появява само когато светлините изгаснат.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=6LiKKFZyhRU",
+    "category": [
+      "HORROR"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 9,
+    "stock_vhs": 4
+  },
+  {
+    "id": 62,
+    "title": "Inception",
+    "description": "Специалист по корпоративен шпионаж влиза в сънищата на хората, за да краде тайни, но получава почти невъзможна задача – да внедри идея в нечие съзнание.",
+    "price_buy": "16.99",
+    "price_rent": "6.99",
+    "stock_quantity": 1,
+    "image_url": null,
+    "trailer_url": "https://www.youtube.com/watch?v=YoHD9XEInc0",
+    "category": [
+      "SCI-FI"
+    ],
+    "download_url": null,
+    "is_new": false,
+    "stock_dvd": 9,
+    "stock_vhs": 4
+  }
+]

@@ -1,0 +1,101 @@
+[
+  {
+    "id": 1,
+    "user_email": "maxim@gmail.com",
+    "card_holder": "MAXIM TODOROV",
+    "last_four": "1213",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T13:33:20.481Z"
+  },
+  {
+    "id": 2,
+    "user_email": "maxim@gmail.com",
+    "card_holder": "daniele sirakov ",
+    "last_four": "4545",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T17:33:10.703Z"
+  },
+  {
+    "id": 3,
+    "user_email": "maxim@gmail.com",
+    "card_holder": "teodor stoyanov",
+    "last_four": "5454",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T17:48:24.197Z"
+  },
+  {
+    "id": 4,
+    "user_email": "maxim@gmail.com",
+    "card_holder": "de da znam ",
+    "last_four": "9434",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T17:53:54.025Z"
+  },
+  {
+    "id": 5,
+    "user_email": "maxim@gmail.com",
+    "card_holder": "daniele sirakov",
+    "last_four": "4545",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T17:57:20.054Z"
+  },
+  {
+    "id": 6,
+    "user_email": "stoanovteodor@gmail.com",
+    "card_holder": "teodor stoyanov",
+    "last_four": "4545",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T17:59:08.035Z"
+  },
+  {
+    "id": 7,
+    "user_email": "stoanovteodor@gmail.com",
+    "card_holder": "daniele sirakov",
+    "last_four": "5454",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T18:04:48.516Z"
+  },
+  {
+    "id": 8,
+    "user_email": "natalisimeonovs4321@gmail.com",
+    "card_holder": "nataliq shtereva",
+    "last_four": "7656",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-14T18:55:41.515Z"
+  },
+  {
+    "id": 9,
+    "user_email": "marto@gmail.com",
+    "card_holder": "Martin Stanchev",
+    "last_four": "4545",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-15T10:04:56.215Z"
+  },
+  {
+    "id": 10,
+    "user_email": "ivanignev@gmail.com",
+    "card_holder": "teodor stoyanov",
+    "last_four": "3479",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-16T12:41:40.727Z"
+  },
+  {
+    "id": 11,
+    "user_email": "admin@dvdshop.com",
+    "card_holder": "Martin Stanchev",
+    "last_four": "4545",
+    "card_brand": "Visa",
+    "is_default": true,
+    "created_at": "2026-02-18T14:42:49.615Z"
+  }
+]
