@@ -164,7 +164,7 @@ function CartContent() {
                 ) : (
                     <div className="text-center py-32 border-2 border-dashed border-white/5 bg-[#111]/30">
                         <p className="text-gray-600 font-black tracking-[0.5em] italic">КОЛИЧКАТА Е ПРАЗНА</p>
-                        <Link href="/shop" className="inline-block mt-8 bg-white text-black px-12 py-4 font-black text-[10px] tracking-widest hover:bg-blue-600 hover:text-white transition-all">
+                        <Link href="/store" className="inline-block mt-8 bg-white text-black px-12 py-4 font-black text-[10px] tracking-widest hover:bg-blue-600 hover:text-white transition-all">
                             НАЗАД КЪМ МАГАЗИНА
                         </Link>
                     </div>
