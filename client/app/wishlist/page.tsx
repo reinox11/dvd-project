@@ -55,6 +55,19 @@ export default function WishlistPage() {
         return "/";
     };
 
+    const getImageSrc = (item: CombinedItem) => {
+        const raw = item.image_url;
+        if (!raw) {
+            return `/${item.title.toLowerCase().trim().replace(/\s+/g, '-')}.jpg`;
+        }
+        if (raw.startsWith('http://') || raw.startsWith('https://')) {
+            return raw;
+        }
+        const cleanPath = raw.replace(/^\/?uploads\//, '');
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+        return `${baseUrl}/uploads/${cleanPath}`;
+    };
+
     const fetchWishlist = useCallback(async () => {
         if (!user?.email) return;
         try {
@@ -169,7 +182,7 @@ export default function WishlistPage() {
                                     <div className="flex items-center gap-6">
                                         <div className="w-16 h-24 bg-[#0a0a0a] border border-white/10 overflow-hidden">
                                             <img
-                                                src={item.image_url ? `${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.image_url}` : `/${item.title.toLowerCase().trim().replace(/\s+/g, '-')}.jpg`}
+                                                src={getImageSrc(item)}
                                                 className="w-full h-full object-cover opacity-80"
                                                 alt={item.title}
                                                 onError={(e) => { e.currentTarget.src = "/hero-cinema.jpg" }}

@@ -61,8 +61,16 @@ function CartContent() {
     };
 
     const getImageSrc = (item: CartItem) => {
-        if (item.image_url) return `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/uploads/${item.image_url}`;
-        return `/${item.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+        const raw = item.image_url;
+        if (!raw) {
+            return `/${item.title.toLowerCase().replace(/\s+/g, '-')}.jpg`;
+        }
+        if (raw.startsWith('http://') || raw.startsWith('https://')) {
+            return raw;
+        }
+        const cleanPath = raw.replace(/^\/?uploads\//, '');
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+        return `${baseUrl}/uploads/${cleanPath}`;
     };
 
     if (!mounted) return <div className="min-h-screen bg-[#0a0a0a]" />;
