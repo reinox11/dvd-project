@@ -33,18 +33,31 @@ export default function HardwareDetailsPage() {
         }, 3000);
     };
 
+    const getImageSrc = (hardwareItem: Hardware) => {
+        const raw = hardwareItem.image_url;
+        if (!raw) {
+            return `/${hardwareItem.title.toLowerCase().trim().replace(/\s+/g, '-')}.jpg`;
+        }
+        if (raw.startsWith('http://') || raw.startsWith('https://')) {
+            return raw;
+        }
+        const cleanPath = raw.replace(/^\/?uploads\//, '');
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+        return `${baseUrl}/uploads/${cleanPath}`;
+    };
+
     // 🔄 ЕФЕКТ: Зареждане на конкретния артикул
     useEffect(() => {
         const timer = setTimeout(() => {
             setMounted(true);
             if (id) {
-                fetch(`${process.env.NEXT_PUBLIC_API_URL}/hardware/${id}`, { cache: 'no-store' })
+                const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+                fetch(`${baseUrl}/hardware/${id}`, { cache: 'no-store' })
                     .then(res => {
                         if (res.ok) return res.json();
                         throw new Error("Не е намерен");
                     })
                     .then(data => {
-                        // 🔥 ФИКС: Ако stock липсва от сървъра, го правим автоматично 0
                         setItem({ ...data, stock: data.stock || 0 });
                         setLoading(false);
                     })
@@ -63,17 +76,18 @@ export default function HardwareDetailsPage() {
         if (!item) return;
         const currentStock = item.stock || 0;
         const newStock = currentStock + addAmount;
-        if (newStock < 0) return; // Не даваме да пада под 0
+        if (newStock < 0) return;
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/hardware/${item.id}/stock`, {
+            const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+            const res = await fetch(`${baseUrl}/hardware/${item.id}/stock`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ newStock })
             });
 
             if (res.ok) {
-                setItem({ ...item, stock: newStock }); // Обновява веднага на екрана
+                setItem({ ...item, stock: newStock });
             } else {
                 showToast("Грешка при запис в базата.", 'error');
             }
@@ -94,7 +108,6 @@ export default function HardwareDetailsPage() {
         const cartItem = {
             id: item.id,
             title: item.title,
-            // 🛠️ ТУК Е ПРОМЯНАТА: Сменихме 'price_buy' на 'finalPrice', за да съвпада с логиката на Checkout-a
             finalPrice: item.price,
             image_url: item.image_url,
             orderType: 'buy',
@@ -156,7 +169,7 @@ export default function HardwareDetailsPage() {
                     <div className="lg:col-span-5">
                         <div className="relative aspect-square border border-white/10 shadow-2xl overflow-hidden group bg-[#111]">
                             <img
-                                src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.image_url}`}
+                                src={getImageSrc(item)}
                                 className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-1000 opacity-90 group-hover:opacity-100"
                                 alt={item.title}
                                 onError={(e) => { e.currentTarget.src = "/hero-cinema.jpg" }}
@@ -172,7 +185,6 @@ export default function HardwareDetailsPage() {
                                     {item.category || 'PREMIUM HARDWARE'}
                                 </span>
 
-                                {/* 🔥 ИЗЧИСТЕН ВИЗУАЛЕН ИНДИКАТОР ЗА СКЛАД */}
                                 <div className={`px-2 py-0.5 border ${item.stock > 0 ? 'border-green-500/30 bg-green-500/10' : 'border-red-500/30 bg-red-500/10'}`}>
                                     <p className={`text-[9px] font-black tracking-widest uppercase ${item.stock > 0 ? 'text-green-500' : 'text-red-500 animate-pulse'}`}>
                                         {item.stock > 0 ? `НАЛИЧНИ: ${item.stock} БР.` : 'ИЗЧЕРПАНО'}
@@ -191,7 +203,6 @@ export default function HardwareDetailsPage() {
                             </p>
                         </div>
 
-                        {/* 🔥 ТАЕН АДМИН ПАНЕЛ */}
                         {user?.email === 'admin@dvdshop.com' && (
                             <div className="p-6 bg-blue-900/10 border border-blue-500/30 shadow-[0_0_30px_rgba(37,99,235,0.05)]">
                                 <h3 className="text-blue-500 text-[10px] font-black uppercase tracking-widest mb-4">

@@ -16,7 +16,7 @@ interface Hardware {
     price: string;
     category: string;
     image_url?: string;
-    stock: number; // 🔥 ДОБАВЕНО: Наличност
+    stock: number;
 }
 
 export default function HardwarePage() {
@@ -32,12 +32,26 @@ export default function HardwarePage() {
     // 🔥 СТЕЙТ ЗА TOAST СЪОБЩЕНИЯ
     const [toast, setToast] = useState<{ message: string, visible: boolean, type?: 'success' | 'error' }>({ message: '', visible: false, type: 'success' });
 
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
+
     // 🔥 ФУНКЦИЯ ЗА ПОКАЗВАНЕ НА TOAST
     const showToast = (message: string, type: 'success' | 'error' = 'success') => {
         setToast({ message, visible: true, type });
         setTimeout(() => {
             setToast(prev => ({ ...prev, visible: false }));
         }, 3000);
+    };
+
+    const getImageSrc = (product: Hardware) => {
+        const raw = product.image_url;
+        if (!raw) {
+            return `/${product.title.toLowerCase().trim().replace(/\s+/g, '-')}.jpg`;
+        }
+        if (raw.startsWith('http://') || raw.startsWith('https://')) {
+            return raw;
+        }
+        const cleanPath = raw.replace(/^\/?uploads\//, '');
+        return `${apiUrl}/uploads/${cleanPath}`;
     };
 
     // 🔄 ЕФЕКТ: Проверка за потребител и зареждане на любими
@@ -48,12 +62,11 @@ export default function HardwarePage() {
                 if (stored) {
                     try {
                         setUser(JSON.parse(stored) as User);
-                    } catch (e) {
+                    } catch {
                         setUser(null);
                     }
                 }
 
-                // ⭐ Зареждане на любими от localStorage
                 const storedFavs = localStorage.getItem('hardwareFavorites');
                 if (storedFavs) {
                     setFavorites(JSON.parse(storedFavs));
@@ -86,7 +99,7 @@ export default function HardwarePage() {
     useEffect(() => {
         const timer = setTimeout(() => {
             setMounted(true);
-            fetch(`${process.env.NEXT_PUBLIC_API_URL}/hardware`, { cache: 'no-store' })
+            fetch(`${apiUrl}/hardware`, { cache: 'no-store' })
                 .then(res => res.json())
                 .then(data => {
                     setItems(Array.isArray(data) ? data : []);
@@ -95,7 +108,7 @@ export default function HardwarePage() {
         }, 0);
 
         return () => clearTimeout(timer);
-    }, []);
+    }, [apiUrl]);
 
     // 🔥 ФУНКЦИЯ: Бързо обновяване на склада
     const updateStock = async (productId: number, addAmount: number) => {
@@ -108,7 +121,7 @@ export default function HardwarePage() {
         if (newStock < 0) return;
 
         try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/hardware/${productId}/stock`, {
+            const res = await fetch(`${apiUrl}/hardware/${productId}/stock`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ newStock })
@@ -135,7 +148,6 @@ export default function HardwarePage() {
         const cartItem = {
             id: product.id,
             title: product.title,
-            // 🛠️ ТУК Е ПРОМЯНАТА: Сменихме 'price_buy' на 'finalPrice'
             finalPrice: product.price,
             image_url: product.image_url,
             orderType: 'buy',
@@ -161,7 +173,7 @@ export default function HardwarePage() {
         if (imageFile) formData.append('image', imageFile);
 
         const isEdit = !!editingItem?.id;
-        const url = isEdit ? `${process.env.NEXT_PUBLIC_API_URL}/hardware/${editingItem.id}` : '${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001"}/hardware';
+        const url = isEdit ? `${apiUrl}/hardware/${editingItem.id}` : `${apiUrl}/hardware`;
         const method = isEdit ? 'PUT' : 'POST';
 
         fetch(url, { method, body: formData })
@@ -170,12 +182,12 @@ export default function HardwarePage() {
                     setEditingItem(null);
                     setImageFile(null);
                     showToast("Артикулът е запазен успешно!", 'success');
-                    return fetch('${process.env.NEXT_PUBLIC_API_URL}/hardware');
+                    return fetch(`${apiUrl}/hardware`, { cache: 'no-store' });
                 }
                 throw new Error("Грешка");
             })
             .then(res => res.json())
-            .then(data => setItems(data))
+            .then(data => setItems(Array.isArray(data) ? data : []))
             .catch(() => showToast("Проблем при запис.", 'error'));
     };
 
@@ -228,7 +240,7 @@ export default function HardwarePage() {
                             <Link href={`/hardware/${item.id}`} className="flex-grow">
                                 <div className="relative aspect-video overflow-hidden mb-6 bg-black rounded-sm">
                                     <img
-                                        src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.image_url}`}
+                                        src={getImageSrc(item)}
                                         className="w-full h-full object-contain opacity-80 group-hover:opacity-100 group-hover:scale-105 transition duration-700 cursor-pointer"
                                         alt={item.title}
                                         onError={(e) => { e.currentTarget.src = "/hero-cinema.jpg" }}
